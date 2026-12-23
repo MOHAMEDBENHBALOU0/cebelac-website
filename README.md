@@ -10,6 +10,10 @@ Les réservations affichées en local sont inventées.
 
 Tests : `node --test dev/backend.test.js dev/stats.test.js`
 
+## Démonstration à montrer au salon
+
+`/?demo` et `/admin.html?demo` : réservations inventées, sans mot de passe. Rien n'arrive dans le Google Sheet, tout reste dans le navigateur du visiteur et recommence chaque jour.
+
 ## Mettre à jour le script Google
 
 1. Ouvrir le Google Sheet des réservations, puis Extensions > Apps Script.

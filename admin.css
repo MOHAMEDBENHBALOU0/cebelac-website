@@ -119,6 +119,8 @@ main { max-width: 1320px; padding: 30px clamp(16px, 3vw, 44px) 80px; }
 .top { display: flex; align-items: center; gap: 10px; margin-bottom: 22px; }
 .top h1 { flex: 1; }
 .demo { margin-bottom: 20px; padding: 10px 14px; border-radius: 5px; color: #5e4411; background: #f6e8cb; }
+.demo a { color: inherit; font-weight: 600; }
+.demo button { min-height: 34px; margin-inline-start: 12px; border-color: currentColor; background: none; }
 .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 20px; }
 .toolbar input[type="search"] { flex: 1 1 240px; max-width: 420px; }
 .toolbar strong { margin-left: 8px; font-weight: 600; }

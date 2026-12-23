@@ -5,6 +5,7 @@ const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
 const { createBackend } = require("./server.js");
+const { demoRows } = require("../demo.js");
 
 // Monday 4 January 2027, 09:00 UTC.
 const now = () => new Date("2027-01-04T09:00:00Z");
@@ -147,6 +148,12 @@ test("salon settings: refuses invalid values and changes nothing", () => {
   assert.deepEqual(b.get({ action: "settings" }), before);
 });
 
+test("demonstration data is accepted by the admin", () => {
+  const { reservations } = createBackend({ rows: demoRows() }).post({ action: "list", password: "test" });
+  assert.ok(reservations.length > 500);
+  assert.ok(reservations.every((r) => r.id && r.total > 0 && r.phone.startsWith("0600000")));
+});
+
 test("spam: hidden field and pending limit", () => {
   const b = createBackend({ now });
   assert.ok(b.post(booking({ website: "x" })).success);
@@ -172,14 +179,14 @@ test("formulas are stored as text", () => {
 
 test("config.js and the backend share the same catalog and hours", () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
-  const pick = (f) => vm.runInNewContext(`${read(f)}; JSON.stringify([CATALOG, HOURS, SLOT_MINUTES])`, { location: { hostname: "x" } });
+  const pick = (f) => vm.runInNewContext(`${read(f)}; JSON.stringify([CATALOG, HOURS, SLOT_MINUTES])`, { location: { hostname: "x", search: "" }, URLSearchParams });
   assert.equal(pick("config.js"), pick("google-apps-script-backend.gs"));
 });
 
 test("prices shown on the page match the catalog, and every text has an Arabic version", () => {
   const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
   const html = read("index.html");
-  const catalog = vm.runInNewContext(`${read("config.js")}; CATALOG`, { location: { hostname: "x" } });
+  const catalog = vm.runInNewContext(`${read("config.js")}; CATALOG`, { location: { hostname: "x", search: "" }, URLSearchParams });
   for (const [name, price] of Object.values(catalog).flat()) {
     assert.match(html, new RegExp(`<h3>${name}</h3><p[^>]*>[^<]*dès ${price} MAD</p>`));
   }

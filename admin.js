@@ -49,7 +49,7 @@ async function request(params) {
   document.body.classList.add("busy");
   let result;
   try {
-    result = await callApi({ ...params, password: sessionStorage.getItem(KEY) || "" });
+    result = await callApi({ ...params, password: IS_DEMO ? "demo" : sessionStorage.getItem(KEY) || "" });
   } catch (error) {
     console.error(error);
     result = { success: false };
@@ -155,7 +155,7 @@ function renderHome() {
 function whatsAppLink(r, text) {
   let phone = r.phone.replace(/\D/g, "").replace(/^00/, "");
   if (/^0?[5-7]\d{8}$/.test(phone)) phone = `212${phone.slice(-9)}`;
-  return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+  return whatsAppUrl(phone, text);
 }
 
 function statusMessage(r) {
@@ -168,7 +168,7 @@ function reminderMessage(r) {
 }
 
 function manageLink(r) {
-  return new URL(`rdv.html#${r.id}`, location.href).href;
+  return new URL(withDemo(`rdv.html#${r.id}`), location.href).href;
 }
 
 function card(r, withDate = false) {
@@ -657,6 +657,7 @@ $("dayNext").addEventListener("click", () => moveAgenda(1));
 $("dayToday").addEventListener("click", () => { $("agendaDate").value = today(); renderAgenda(); });
 $("refresh").addEventListener("click", async () => { if (await load()) say("Liste à jour."); });
 $("logout").addEventListener("click", () => { logout(); say(""); });
-$("demo").hidden = !IS_LOCAL;
+$("demo").hidden = !IS_LOCAL && !IS_DEMO;
+$("logout").hidden = IS_DEMO;
 
-if (sessionStorage.getItem(KEY)) load();
+if (IS_DEMO || sessionStorage.getItem(KEY)) load();

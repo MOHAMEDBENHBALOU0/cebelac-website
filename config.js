@@ -3,6 +3,23 @@
 // They are repeated in google-apps-script-backend.gs.
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 
+// index.html?demo and admin.html?demo show invented reservations (demo.js) and never reach the real sheet.
+const IS_DEMO = new URLSearchParams(location.search).has("demo");
+
+function withDemo(url) {
+  if (!IS_DEMO) return url;
+  const link = new URL(url, location.href);
+  link.searchParams.set("demo", "1");
+  return link.href;
+}
+
+// Invented phone numbers may belong to someone: in a test, WhatsApp opens without a recipient.
+const whatsAppUrl = (phone, text) => `https://wa.me/${IS_DEMO || IS_LOCAL ? "" : phone}?text=${encodeURIComponent(text)}`;
+
+const demoReady = IS_DEMO && new Promise((resolve, reject) => {
+  document.head.append(Object.assign(document.createElement("script"), { src: "demo.js", onload: resolve, onerror: reject }));
+});
+
 // Locally, requests go to dev/server.js so tests never reach the real sheet.
 const API_URL = IS_LOCAL
   ? "/api"
@@ -24,6 +41,10 @@ const CATALOG = {
 };
 
 async function callApi(params, method = "POST") {
+  if (IS_DEMO) {
+    await demoReady;
+    return window.demoApi(params, method);
+  }
   const body = new URLSearchParams(params);
   const options = { method, signal: AbortSignal.timeout(20000) };
   if (method === "POST") options.body = body;

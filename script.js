@@ -165,7 +165,7 @@ Téléphone : ${r.phoneNumber}
 Prestations : ${r.services}
 Date : ${formatDate(r.date)}
 Heure : ${r.time}`;
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(message)}`;
+  return whatsAppUrl(WHATSAPP_NUMBER, message);
 }
 
 function showError(message, field) {
@@ -217,7 +217,7 @@ form.addEventListener("submit", async (event) => {
   $("bookingSummary").textContent = `${items.map((x) => t(x.name)).join(LANG === "ar" ? "، " : ", ")} · ${formatDate(reservation.date, LOCALE)} · ${reservation.time}`;
   $("whatsappDone").href = whatsAppLink(reservation);
   $("manageLink").hidden = !result.id;
-  $("manageLink").href = `rdv.html${LANG === "ar" ? "?lang=ar" : ""}#${result.id}`;
+  $("manageLink").href = withDemo(`rdv.html${LANG === "ar" ? "?lang=ar" : ""}#${result.id}`);
   $("formStatus").textContent = "";
   form.reset();
   renderSlots();

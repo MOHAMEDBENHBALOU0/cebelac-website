@@ -614,6 +614,19 @@ h2 {
 .floating-whatsapp:hover { background: #0a4433; }
 .has-cart .floating-whatsapp { bottom: 88px; }
 
+.demo-bar {
+  position: fixed;
+  z-index: 15;
+  inset-inline-start: 20px;
+  bottom: 20px;
+  padding: 10px 16px;
+  border-radius: 6px;
+  color: #4d370c;
+  background: #f6e8cb;
+}
+.demo-bar a { margin-inline-start: 6px; color: inherit; font-weight: 600; }
+.has-cart .demo-bar { bottom: 88px; }
+
 /* Footer */
 .footer { position: relative; padding: 104px var(--gutter) 32px; color: #dcd3da; background: var(--stone); }
 .footer .logo { height: 100px; margin-bottom: 18px; }
