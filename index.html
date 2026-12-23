@@ -3,17 +3,49 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Maison Cebele — salon féminin haut de gamme pour coiffure, onglerie, maquillage, spa et soins du visage.">
-  <title>Maison Cebele | Salon de beauté haut de gamme</title>
+  <meta name="description" content="Maison Cebele — salon de beauté féminin à Bouskoura : coiffure, onglerie, maquillage, spa et soins du visage. Réservation en ligne.">
+  <title>Maison Cebele | Salon de beauté à Bouskoura</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="apple-touch-icon" href="assets/favicon.png">
+  <link rel="canonical" href="https://cebelac-website.vercel.app/">
+  <meta name="theme-color" content="#fdfaf7">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="fr_MA">
+  <meta property="og:site_name" content="Maison Cebele">
+  <meta property="og:title" content="Maison Cebele | Salon de beauté à Bouskoura">
+  <meta property="og:description" content="Coiffure, onglerie, maquillage, spa et soins du visage. Réservez votre rendez-vous en ligne.">
+  <meta property="og:url" content="https://cebelac-website.vercel.app/">
+  <meta property="og:image" content="https://cebelac-website.vercel.app/assets/og.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BeautySalon",
+    "name": "Maison Cebele",
+    "url": "https://cebelac-website.vercel.app/",
+    "image": "https://cebelac-website.vercel.app/assets/og.jpg",
+    "telephone": "+212663716617",
+    "address": { "@type": "PostalAddress", "addressLocality": "Bouskoura", "addressCountry": "MA" },
+    "hasMap": "https://maps.app.goo.gl/b6FihpiCCC2XvpH26",
+    "sameAs": ["https://www.instagram.com/cebelac/"],
+    "openingHoursSpecification": [
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Wednesday", "Thursday"], "opens": "08:00", "closes": "20:30" },
+      { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Friday", "Saturday", "Sunday"], "opens": "08:00", "closes": "21:00" }
+    ]
+  }
+  </script>
+  <script>document.documentElement.classList.add("js");</script>
 </head>
 <body>
   <header class="navbar">
-    <a class="logo-wrap" href="#home" aria-label="Cebelac accueil">
-      <img src="assets/logo2.png" alt="Logo Cebelac" class="logo">
+    <a class="logo-wrap" href="#home" aria-label="Maison Cebele, accueil">
+      <img src="assets/logo-cebele.webp" alt="Maison Cebele" class="logo" width="400" height="358">
     </a>
     <button class="menu-toggle" aria-label="Ouvrir la navigation" aria-expanded="false"><span></span><span></span></button>
     <nav class="nav-links">
@@ -24,14 +56,15 @@
       <a href="#nails">Ongles</a>
       <a href="#makeup">Maquillage</a>
       <a href="#facial">Visage</a>
+      <a href="?lang=ar" class="lang-switch" lang="ar">العربية</a>
     </nav>
     <a class="nav-cta" href="#reservation">Réserver</a>
   </header>
 
   <main>
     <section class="hero" id="home">
-      <video class="hero-video" autoplay muted loop playsinline poster="assets/img4.webp">
-        <source src="assets/Votre beauté est notre mission!.mp4" type="video/mp4">
+      <video class="hero-video" autoplay muted loop playsinline poster="assets/hero-poster.webp">
+        <source src="assets/hero.mp4" type="video/mp4">
       </video>
       <div class="hero-overlay"></div>
       <div class="hero-content reveal">
@@ -51,16 +84,16 @@
         <h2>Cinq univers, une même exigence</h2>
       </div>
       <div class="service-grid image-cards">
-        <a href="#spa" class="service-card reveal"><img src="assets/Ouverture de votre établissement Hammam et soins du corps LALLA CHARIFA pour femmes à Bouskour (5).jpg" alt="Hammam chaleureux"><span>01</span><h3>Spa</h3><p>Rituels de détente et soins enveloppants.</p></a>
-        <a href="#hair" class="service-card reveal"><img src="assets/img3.webp" alt="Postes de coiffure du salon"><span>02</span><h3>Coiffure</h3><p>Brillance, coupe et mouvement sur mesure.</p></a>
-        <a href="#nails" class="service-card reveal"><img src="assets/img1.webp" alt="Collection de vernis du salon"><span>03</span><h3>Onglerie</h3><p>Finitions nettes, teintes glossy, élégance précise.</p></a>
-        <a href="#makeup" class="service-card reveal"><img src="assets/img5.webp" alt="Station beauté du salon"><span>04</span><h3>Maquillage</h3><p>Soft glam et mises en beauté sophistiquées.</p></a>
-        <a href="#facial" class="service-card reveal"><img src="assets/img2.webp" alt="Accueil et étagères produits"><span>05</span><h3>Soins du visage</h3><p>Hydratation, éclat et peau visiblement reposée.</p></a>
+        <a href="#spa" class="service-card reveal"><img loading="lazy" src="assets/hammam-tables.webp" alt="Hammam chaleureux"><span>01</span><h3>Spa</h3><p>Rituels de détente et soins enveloppants.</p></a>
+        <a href="#hair" class="service-card reveal"><img loading="lazy" src="assets/img3.webp" alt="Postes de coiffure du salon"><span>02</span><h3>Coiffure</h3><p>Brillance, coupe et mouvement sur mesure.</p></a>
+        <a href="#nails" class="service-card reveal"><img loading="lazy" src="assets/img1.webp" alt="Collection de vernis du salon"><span>03</span><h3>Onglerie</h3><p>Finitions nettes, teintes glossy, élégance précise.</p></a>
+        <a href="#makeup" class="service-card reveal"><img loading="lazy" src="assets/img5.webp" alt="Station beauté du salon"><span>04</span><h3>Maquillage</h3><p>Soft glam et mises en beauté sophistiquées.</p></a>
+        <a href="#facial" class="service-card reveal"><img loading="lazy" src="assets/img2.webp" alt="Accueil et étagères produits"><span>05</span><h3>Soins du visage</h3><p>Hydratation, éclat et peau visiblement reposée.</p></a>
       </div>
     </section>
 
     <section class="category spa-theme" id="spa">
-      <div class="category-hero reveal hero-spa" style="--hero-image:url('https://images.unsplash.com/photo-1540555700478-4be289fbecef?auto=format&fit=crop&w=1600&q=80')">
+      <div class="category-hero reveal hero-spa" style="--hero-image:url('assets/marbre.webp')">
         <div><p class="eyebrow">Spa</p><h2>Le luxe du ralentissement</h2></div>
       </div>
       <div class="category-grid section">
@@ -75,13 +108,13 @@
         </div>
       </div>
       <div class="slider reveal" data-slider>
-        <button data-prev>‹</button>
+        <button type="button" data-prev aria-label="Photo précédente">‹</button>
         <div class="slides">
-          <img class="active" src="https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80" alt="Massage spa en lumière douce">
-          <img src="https://images.unsplash.com/photo-1519823551278-64ac92734fb1?auto=format&fit=crop&w=1200&q=80" alt="Rituel spa à l'huile">
-          <img src="https://images.unsplash.com/photo-1522337360788-8b13dee7a37e?auto=format&fit=crop&w=1200&q=80" alt="Coiffure éditoriale">
+          <img loading="lazy" class="active" src="assets/hammam-salle.webp" alt="Grande salle du hammam">
+          <img loading="lazy" src="assets/detente.webp" alt="Espace détente avec chaises longues">
+          <img loading="lazy" src="assets/hammam-tables.webp" alt="Tables de gommage en marbre">
         </div>
-        <button data-next>›</button>
+        <button type="button" data-next aria-label="Photo suivante">›</button>
       </div>
 
       <div class="wellness-editorial reveal">
@@ -110,13 +143,13 @@
         </div>
       </div>
       <div class="before-after section reveal">
-        <article><span>Ambiance</span><img src="assets/img3.webp" alt="Vue d'ensemble des postes coiffure"></article>
-        <article><span>Détail</span><img src="assets/img5.webp" alt="Station coiffure élégante"></article>
+        <article><span>Ambiance</span><img loading="lazy" src="assets/img3.webp" alt="Vue d'ensemble des postes coiffure"></article>
+        <article><span>Détail</span><img loading="lazy" src="assets/img5.webp" alt="Station coiffure élégante"></article>
       </div>
     </section>
 
     <section class="category nails-theme" id="nails">
-      <div class="category-hero reveal hero-nails" style="--hero-image:url('assets/img1.webp')">
+      <div class="category-hero reveal hero-nails" style="--hero-image:url('assets/manucure.webp')">
         <div><p class="eyebrow">Onglerie</p><h2>Le détail glossy</h2></div>
       </div>
       <div class="category-grid section">
@@ -168,7 +201,7 @@
 
     <section class="showcase-video section">
       <div class="video-shell reveal">
-        <img src="assets/img4.webp" alt="Ambiance intérieure du salon Cebelac">
+        <img loading="lazy" src="assets/fauteuils.webp" alt="Fauteuils prune du salon">
         <div class="video-overlay">
           <p class="eyebrow">Maison Cebele</p>
           <h2>Votre beauté est notre mission</h2>
@@ -182,21 +215,24 @@
         <h2>Un feed pensé comme une vitrine</h2>
       </div>
       <div class="instagram-grid">
-        <img class="reveal" src="assets/img1.webp" alt="Vernis et détails onglerie">
-        <img class="reveal tall" src="assets/img4.webp" alt="Salon avec pierre noire et fauteuils prune">
-        <img class="reveal" src="assets/img3.webp" alt="Espace coiffure">
-        <img class="reveal" src="assets/Ouverture de votre établissement Hammam et soins du corps LALLA CHARIFA pour femmes à Bouskour (5).jpg" alt="Salle hammam à la lumière chaude">
-        <img class="reveal tall" src="assets/img5.webp" alt="Station beauté">
-        <img class="reveal" src="assets/Ouverture de votre établissement Hammam et soins du corps LALLA CHARIFA pour femmes à Bouskour (2).jpg" alt="Entrée du hammam">
+        <img loading="lazy" class="reveal" src="assets/img1.webp" alt="Vernis et détails onglerie">
+        <img loading="lazy" class="reveal" src="assets/img4.webp" alt="Salon avec pierre noire et fauteuils prune">
+        <img loading="lazy" class="reveal" src="assets/manucure.webp" alt="Manucure au salon">
+        <img loading="lazy" class="reveal" src="assets/img3.webp" alt="Espace coiffure">
+        <img loading="lazy" class="reveal" src="assets/hammam-entree.webp" alt="Entrée du hammam">
+        <img loading="lazy" class="reveal" src="assets/salon-repos.webp" alt="Coin repos">
+        <img loading="lazy" class="reveal" src="assets/pedicure.webp" alt="Soin des pieds">
+        <img loading="lazy" class="reveal" src="assets/detente.webp" alt="Espace détente avec chaises longues">
+        <img loading="lazy" class="reveal" src="assets/vestiaire.webp" alt="Vestiaires du hammam">
       </div>
     </section>
 
     <section class="section testimonials atmosphere-panel">
-      <div class="section-heading reveal"><p class="eyebrow">Avis clientes</p><h2>Ce qu’elles retiennent</h2></div>
-      <div class="testimonial-grid">
-        <article class="reveal"><p>“Chaque détail respire le soin. On ressort réellement transformée.”</p><span>— Lina</span></article>
-        <article class="reveal"><p>“Le brushing tient, le lieu apaise, et l’accueil est irréprochable.”</p><span>— Salma</span></article>
-        <article class="reveal"><p>“Le facial glow est devenu mon rendez-vous mensuel indispensable.”</p><span>— Nour</span></article>
+      <div class="section-heading reveal">
+        <p class="eyebrow">Avis clientes</p>
+        <h2>Votre expérience compte</h2>
+        <p>Découvrez les avis de nos clientes sur Google, ou partagez le vôtre après votre visite.</p>
+        <a class="button button-ghost" href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Voir les avis sur Google</a>
       </div>
     </section>
 
@@ -205,39 +241,47 @@
         <div class="reservation-copy reveal">
           <p class="eyebrow">Réservations</p>
           <h2>Votre prochain rendez-vous commence ici</h2>
-          <p>Sélectionnez une ou plusieurs prestations, puis envoyez votre demande. Une confirmation WhatsApp sera préparée immédiatement après l’enregistrement.</p>
+          <p>Choisissez vos prestations, puis un créneau libre. Le salon vous confirme ensuite votre rendez-vous.</p>
         </div>
-        <form class="booking-form reveal" id="bookingForm">
-          <label>Nom complet<input type="text" id="fullName" placeholder="Votre nom complet" required></label>
-          <label>Numéro de téléphone<input type="tel" id="phoneNumber" placeholder="+212 6 00 00 00 00" required></label>
+        <form class="booking-form reveal" id="bookingForm" novalidate>
+          <label>Nom complet<input type="text" id="fullName" autocomplete="name" maxlength="80" placeholder="Votre nom complet"></label>
+          <label>Numéro de téléphone<input type="tel" id="phoneNumber" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="06 00 00 00 00"></label>
+          <input type="text" id="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
           <fieldset class="service-picker">
             <legend>Prestations souhaitées</legend>
-            <label><input type="checkbox" name="services" value="Coiffure"> Coiffure</label>
-            <label><input type="checkbox" name="services" value="Onglerie"> Onglerie</label>
-            <label><input type="checkbox" name="services" value="Maquillage"> Maquillage</label>
-            <label><input type="checkbox" name="services" value="Spa"> Spa</label>
-            <label><input type="checkbox" name="services" value="Soins du visage"> Soins du visage</label>
+            <div id="servicePicker"></div>
           </fieldset>
-          <div class="form-row">
-            <label>Date<input type="date" id="date" required></label>
-            <label>Heure<input type="time" id="time" required></label>
-          </div>
+          <label>Date<input type="date" id="date"></label>
+          <fieldset class="slot-picker">
+            <legend>Heure</legend>
+            <div id="slots" class="slots"></div>
+            <p class="form-note" id="slotNote" aria-live="polite"></p>
+          </fieldset>
+          <p class="booking-total" id="bookingTotal" aria-live="polite"></p>
           <button class="button button-primary submit-button" type="submit">Envoyer la demande</button>
-          <p class="form-note" id="formStatus" aria-live="polite"></p>
+          <p class="form-note" id="formStatus" role="alert"></p>
+          <a class="button whatsapp-button" id="whatsappFallback" target="_blank" rel="noreferrer" hidden>Envoyer sur WhatsApp</a>
         </form>
+        <div class="booking-form booking-done" id="bookingDone" tabindex="-1" hidden>
+          <h3>Votre demande est enregistrée</h3>
+          <p id="bookingSummary"></p>
+          <p>Le salon doit encore la confirmer. Pour une réponse plus rapide, envoyez-la aussi sur WhatsApp.</p>
+          <a class="button whatsapp-button" id="whatsappDone" target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+          <button class="button button-primary" type="button" id="bookAgain">Nouvelle réservation</button>
+        </div>
       </div>
     </section>
 
     <section class="location section" id="location">
       <div class="section-heading reveal">
         <p class="eyebrow">Nous trouver</p>
-        <h2>Visitez la maison Cebelac</h2>
+        <h2>Visitez la Maison Cebele</h2>
       </div>
 
       <div class="location-shell">
         <div class="location-card reveal">
           <div class="location-meta">
-            <h3>Hammam LALLA CHARIFA</h3>
+            <h3>Hammam Lalla Charifa</h3>
           </div>
 
           <div class="location-info-group">
@@ -245,8 +289,8 @@
               <span class="location-icon">⌖</span>
               <div>
                 <small>Adresse</small>
-                <strong>Unnamed Road, Bouskoura, Maroc</strong>
-                <p>C9J6+PC Bouskoura, Maroc</p>
+                <strong>Bouskoura, Maroc</strong>
+                <p>Code Google Maps : C9J6+PC</p>
               </div>
             </div>
 
@@ -254,7 +298,7 @@
               <span class="location-icon">◌</span>
               <div>
                 <small>Téléphone</small>
-                <strong>+212 6 63 71 66 17</strong>
+                <strong><a href="tel:+212663716617" dir="ltr">+212 6 63 71 66 17</a></strong>
               </div>
             </div>
 
@@ -282,7 +326,7 @@
 
         <div class="map-card reveal">
           <iframe
-            title="Carte du Centre Cebelac Beauty & Spa"
+            title="Carte de la Maison Cebele"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3329.669138826914!2d-7.643823317679385!3d33.43186930480265!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda62f170dca33bd%3A0x2f9f040c31f44b38!2sHammam%20LALLA%20CHARIFA!5e0!3m2!1sfr!2sus!4v1778847810343!5m2!1sfr!2sus"
             loading="lazy"
             allowfullscreen=""
@@ -293,12 +337,14 @@
     </section>
   </main>
 
-  <a class="floating-whatsapp" href="#reservation" aria-label="Réserver via WhatsApp">◉</a>
+  <a class="floating-whatsapp" href="https://wa.me/212689316756" target="_blank" rel="noreferrer" aria-label="Nous écrire sur WhatsApp">
+    <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.200-1.100l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.700-6.100c-.3-.1-1.500-.8-1.800-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.6.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.200-.4.700-1.300.1-.2 0-.3 0-.500l-.800-1.900c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.300-.8.800-1 1.700-.9 2.500.200 1.400 1.200 2.700 1.400 2.900.1.200 2 3.100 5 4.300 1.900.800 2.600.800 3.500.700.600-.1 1.700-.700 2-1.400.200-.7.200-1.200.200-1.400-.1-.1-.3-.200-.600-.300Z"/></svg>
+  </a>
 
   <footer class="footer">
     <div class="footer-shell">
       <div class="footer-brand-block">
-        <img src="assets/logo2.png" alt="Logo Cebelac" class="footer-logo">
+        <img src="assets/logo-cebele.webp" alt="Maison Cebele" class="footer-logo" width="400" height="358" loading="lazy">
         <p>Une maison de beauté féminine où le soin, l’élégance et la douceur se rencontrent dans chaque détail.</p>
       </div>
 
@@ -313,21 +359,24 @@
         <h3>Contact</h3>
         <a href="https://wa.me/212689316756" target="_blank" rel="noreferrer">WhatsApp</a>
         <a href="https://www.instagram.com/cebelac/" target="_blank" rel="noreferrer" aria-label="Instagram">Instagram</a>
-        <span>Adresse : Votre adresse ici</span>
+        <a href="tel:+212663716617" dir="ltr">+212 6 63 71 66 17</a>
+        <a href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Bouskoura, Maroc</a>
       </div>
 
       <div class="footer-column">
         <h3>Horaires</h3>
-        <span>Lun — Jeu : 08:00 — 20:30</span>
-        <span>Vend — Dim : 08:00 — 21:00</span>
+        <span>Lun, Mer, Jeu : 08:00 — 20:30</span>
+        <span>Ven — Dim : 08:00 — 21:00</span>
         <span>Mardi : Fermé</span>
       </div>
     </div>
     <div class="footer-bottom">
-      <span>© 2026 Cebelac. Tous droits réservés.</span>
+      <span>© 2026 Maison Cebele. Tous droits réservés.</span>
     </div>
   </footer>
 
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

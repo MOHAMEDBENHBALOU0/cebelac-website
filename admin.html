@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Réservations | Maison Cebele</title>
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <main>
+    <h1>Réservations</h1>
+
+    <form id="login">
+      <input type="text" name="username" value="admin" autocomplete="username" hidden>
+      <label for="password">Mot de passe</label>
+      <input type="password" id="password" autocomplete="current-password" required>
+      <button type="submit">Se connecter</button>
+    </form>
+
+    <section id="panel" hidden>
+      <div class="toolbar">
+        <select id="filter" aria-label="Afficher">
+          <option value="upcoming">À venir</option>
+          <option value="pending">En attente</option>
+          <option value="all">Toutes</option>
+        </select>
+        <button type="button" id="refresh">Actualiser</button>
+        <button type="button" id="logout">Se déconnecter</button>
+      </div>
+      <div id="list"></div>
+    </section>
+
+    <p id="message" role="status"></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="admin.js"></script>
+</body>
+</html>

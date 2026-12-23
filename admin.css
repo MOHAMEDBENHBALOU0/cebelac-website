@@ -1,0 +1,79 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  color: #433530;
+  background: #fdfaf7;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 24px 16px 60px;
+}
+
+h2 {
+  margin: 28px 0 10px;
+  font-size: 1.05rem;
+}
+
+form {
+  display: grid;
+  gap: 10px;
+  max-width: 340px;
+}
+
+input, select, button, .action {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid #cbbcb1;
+  border-radius: 10px;
+  color: inherit;
+  background: #fff;
+  font: inherit;
+}
+
+button, .action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+button[type="submit"], .confirm {
+  border-color: #5b3a58;
+  color: #fff;
+  background: #5b3a58;
+}
+
+button:disabled { opacity: 0.5; }
+
+.toolbar, .actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.card {
+  margin-bottom: 10px;
+  padding: 16px;
+  border: 1px solid #e6dad0;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.card p { margin: 4px 0 12px; }
+
+.head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.status { font-size: 0.88rem; font-weight: 600; }
+.status[data-status="En attente"] { color: #8a5a00; }
+.status[data-status="Confirmée"] { color: #12753f; }
+.status[data-status="Refusée"] { color: #a32929; }
