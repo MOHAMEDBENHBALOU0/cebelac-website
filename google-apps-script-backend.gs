@@ -4,11 +4,15 @@
 
 const SHEET_NAME = "Reservations";
 const TIME_ZONE = "Africa/Casablanca";
-const HEADERS = ["Timestamp", "Full Name", "Phone", "Services", "Date", "Time", "Total", "Status", "ID"];
-const STATUSES = ["En attente", "Confirmée", "Refusée"];
+const HEADERS = ["Timestamp", "Full Name", "Phone", "Services", "Date", "Time", "Total", "Status", "ID", "Reminded"];
+const PENDING = "En attente";
+const CONFIRMED = "Confirmée";
+const REFUSED = "Refusée";
+const CANCELLED = "Annulée";
+const isActive_ = (r) => r.status !== REFUSED && r.status !== CANCELLED;
 const SLOT_MINUTES = 60;
 
-// Same values as config.js.
+// Same values as config.js. Prices changed in admin.html are kept in the PRICES script property.
 const HOURS = [[480, 1260], [480, 1230], null, [480, 1230], [480, 1230], [480, 1260], [480, 1260]];
 const CATALOG = {
   "Spa": [["Massage signature", 480, 60], ["Rituel duo", 790, 90], ["Gommage velours", 320, 45]],
@@ -21,25 +25,35 @@ const CATALOG = {
 // How many clients each category can receive at the same time.
 const CAPACITY = { "Spa": 1, "Coiffure": 1, "Onglerie": 1, "Maquillage": 1, "Soins du visage": 1 };
 
+let savedPrices = null;
+
 function doGet(e) {
   return respond_(() => {
-    const date = clean_(e.parameter.date, 10);
-    if (e.parameter.action !== "availability") return { success: true };
-    if (!isDate_(date)) return fail_("INVALID");
-    return { success: true, capacity: CAPACITY, busy: busyOn_(readRows_(getSheet_()), date) };
+    const p = e.parameter;
+    if (p.action === "settings") return { success: true, prices: prices_(), closed: closedDays_() };
+    if (p.action === "availability") {
+      const date = clean_(p.date, 10);
+      if (!isDate_(date)) return fail_("INVALID");
+      // A client moving her own reservation must not be blocked by it.
+      const rows = readRows_(getSheet_()).filter((r) => !p.id || r.id !== p.id);
+      return { success: true, capacity: CAPACITY, busy: busyOn_(rows, date) };
+    }
+    return { success: true };
   });
 }
 
 function doPost(e) {
   return respond_(() => {
     const p = e.parameter;
-    if (p.action === "list") return requireAdmin_(p) || listReservations_();
-    if (p.action === "setStatus") return requireAdmin_(p) || setStatus_(p);
-    return book_(p);
+    const client = { view: view_, cancel: cancel_, move: move_ };
+    const admin = { list: listReservations_, setStatus: setStatus_, add: (q) => book_(q, true), remind: remind_, setClosed: setClosed_, setPrices: setPrices_ };
+    if (Object.keys(client).includes(p.action)) return client[p.action](p);
+    if (Object.keys(admin).includes(p.action)) return requireAdmin_(p) || admin[p.action](p);
+    return book_(p, false);
   });
 }
 
-function book_(p) {
+function book_(p, byAdmin) {
   // Hidden field: only bots fill it. Pretend it worked.
   if (p.website) return { success: true };
 
@@ -51,45 +65,105 @@ function book_(p) {
   const items = names.map(findTreatment_);
 
   if (!fullName || !/^\+?\d{9,15}$/.test(phone.replace(/[\s().-]/g, "")) || !names.length ||
-      items.some((item) => !item) || new Set(names).size !== names.length ||
-      !isDate_(date) || !/^\d{2}:\d{2}$/.test(time)) {
+      items.some((item) => !item) || new Set(names).size !== names.length) {
     return fail_("INVALID");
   }
-
-  const start = toMinutes_(time);
-  const hours = HOURS[new Date(date + "T12:00:00Z").getUTCDay()];
-  const end = start + items.reduce((sum, item) => sum + item.minutes, 0);
-  const now = Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd HH:mm");
-  if (!hours || start < hours[0] || end > hours[1] || (start - hours[0]) % SLOT_MINUTES || `${date} ${time}` <= now) {
-    return fail_("CLOSED");
-  }
+  const problem = checkTime_(names, date, time);
+  if (problem) return fail_(problem);
 
   const total = items.reduce((sum, item) => sum + item.price, 0);
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
-    if (bump_("bookings", 600) > 40) return fail_("BUSY");
+  const id = Utilities.getUuid();
+  const refused = withLock_(() => {
+    if (!byAdmin && bump_("bookings", 600) > 40) return fail_("BUSY");
     const sheet = getSheet_();
     const rows = readRows_(sheet);
-    const pending = rows.filter((r) => digits_(r.phone) === digits_(phone) && r.status === STATUSES[0] && r.date >= now.slice(0, 10));
-    if (pending.length >= 3) return fail_("TOO_MANY");
-    if (hasConflict_(rows, names, date, start)) return fail_("SLOT_TAKEN");
+    const pending = rows.filter((r) => digits_(r.phone) === digits_(phone) && r.status === PENDING && r.date >= now_().slice(0, 10));
+    if (!byAdmin && pending.length >= 3) return fail_("TOO_MANY");
+    if (hasConflict_(rows, names, date, toMinutes_(time))) return fail_("SLOT_TAKEN");
+    sheet.appendRow([new Date(), text_(fullName), text_(phone), text_(names.join(", ")), text_(date), text_(time), total, byAdmin ? CONFIRMED : PENDING, id, ""]);
+    return null;
+  });
+  if (refused) return refused;
 
-    sheet.appendRow([new Date(), text_(fullName), text_(phone), text_(names.join(", ")), text_(date), text_(time), total, STATUSES[0], Utilities.getUuid()]);
-    SpreadsheetApp.flush();
-  } finally {
-    lock.releaseLock();
-  }
-
-  notify_(`${fullName}\n${phone}\n${names.join(", ")}\n${date} à ${time}\nTotal : à partir de ${total} MAD`, date, time);
-  return { success: true, total: total };
+  if (!byAdmin) notify_("Nouvelle réservation", { fullName, phone, services: names.join(", "), date, time });
+  return { success: true, total: total, id: id };
 }
 
-function notify_(body, date, time) {
-  // The reservation is already saved: a mail problem must not make it look failed.
+// The reservation ID is a random secret: whoever has the link can manage that reservation.
+function view_(p) {
+  const r = findReservation_(readRows_(getSheet_()), p.id);
+  return r ? { success: true, services: r.services, date: r.date, time: r.time, status: r.status, past: isPast_(r) } : fail_("NOT_FOUND");
+}
+
+function cancel_(p) {
+  return changeByClient_(p, "Réservation annulée par la cliente", (sheet, rows, r) => {
+    sheet.getRange(r.row, 8).setValue(CANCELLED);
+    return null;
+  });
+}
+
+function move_(p) {
+  const date = clean_(p.date, 10);
+  const time = clean_(p.time, 5);
+  return changeByClient_(p, "Réservation déplacée par la cliente, à confirmer", (sheet, rows, r) => {
+    const names = r.services.split(", ");
+    const problem = checkTime_(names, date, time);
+    if (problem) return fail_(problem);
+    if (hasConflict_(rows.filter((x) => x.row !== r.row), names, date, toMinutes_(time))) return fail_("SLOT_TAKEN");
+    sheet.getRange(r.row, 5).setValue(text_(date));
+    sheet.getRange(r.row, 6).setValue(text_(time));
+    sheet.getRange(r.row, 8).setValue(PENDING);
+    sheet.getRange(r.row, 10).setValue("");
+    r.date = date;
+    r.time = time;
+    return null;
+  });
+}
+
+function changeByClient_(p, subject, change) {
+  let target = null;
+  const refused = withLock_(() => {
+    const sheet = getSheet_();
+    const rows = readRows_(sheet);
+    target = findReservation_(rows, p.id);
+    if (!target) return fail_("NOT_FOUND");
+    if (!isActive_(target) || isPast_(target)) return fail_("NOT_EDITABLE");
+    if (bump_("changes" + target.id, 3600) > 10) return fail_("BUSY");
+    return change(sheet, rows, target);
+  });
+  if (refused) return refused;
+  notify_(subject, target);
+  return { success: true };
+}
+
+function findReservation_(rows, id) {
+  return id ? rows.find((r) => r.id === id) : undefined;
+}
+
+function isPast_(r) {
+  return `${r.date} ${r.time}` <= now_();
+}
+
+// Returns an error code, or null when the salon is open for the whole visit.
+function checkTime_(names, date, time) {
+  if (!isDate_(date) || !/^\d{2}:\d{2}$/.test(time)) return "INVALID";
+  const start = toMinutes_(time);
+  const hours = HOURS[new Date(date + "T12:00:00Z").getUTCDay()];
+  const blocks = plan_(names, start);
+  if (!blocks.length) return "INVALID";
+  const end = blocks[blocks.length - 1].end;
+  if (!hours || closedDays_().includes(date) || start < hours[0] || end > hours[1] ||
+      (start - hours[0]) % SLOT_MINUTES || `${date} ${time}` <= now_()) {
+    return "CLOSED";
+  }
+  return null;
+}
+
+function notify_(subject, r) {
+  // The change is already saved: a mail problem must not make it look failed.
   try {
     const to = property_("NOTIFY_EMAIL") || Session.getEffectiveUser().getEmail();
-    MailApp.sendEmail(to, `Nouvelle réservation : ${date} à ${time}`, body);
+    MailApp.sendEmail(to, `${subject} : ${r.date} à ${r.time}`, `${r.fullName}\n${r.phone}\n${r.services}\n${r.date} à ${r.time}`);
   } catch (error) {
     console.error(error);
   }
@@ -117,25 +191,75 @@ function listReservations_() {
 }
 
 function setStatus_(p) {
-  if (STATUSES.indexOf(p.status) < 0) return fail_("INVALID");
-  const lock = LockService.getScriptLock();
-  lock.waitLock(15000);
-  try {
+  if (![PENDING, CONFIRMED, REFUSED].includes(p.status)) return fail_("INVALID");
+  return withLock_(() => {
     const sheet = getSheet_();
     const rows = readRows_(sheet);
-    const target = rows.find((r) => r.id && r.id === p.id);
+    const target = findReservation_(rows, p.id);
     if (!target) return fail_("NOT_FOUND");
-    // Bringing back a refused reservation: its slot may have been given away.
-    if (target.status === STATUSES[2] && p.status !== STATUSES[2] &&
+    // Bringing back a refused or cancelled reservation: its slot may have been given away.
+    if (!isActive_(target) && p.status !== REFUSED &&
         hasConflict_(rows, target.services.split(", "), target.date, toMinutes_(target.time))) {
       return fail_("SLOT_TAKEN");
     }
     sheet.getRange(target.row, 8).setValue(p.status);
-    SpreadsheetApp.flush();
     return { success: true };
+  });
+}
+
+function remind_(p) {
+  return withLock_(() => {
+    const sheet = getSheet_();
+    const target = findReservation_(readRows_(sheet), p.id);
+    if (!target) return fail_("NOT_FOUND");
+    sheet.getRange(target.row, 10).setValue("Oui");
+    return { success: true };
+  });
+}
+
+function setClosed_(p) {
+  const date = clean_(p.date, 10);
+  if (!isDate_(date)) return fail_("INVALID");
+  return withLock_(() => {
+    const days = closedDays_().filter((d) => d !== date);
+    if (p.closed === "1") days.push(date);
+    PropertiesService.getScriptProperties().setProperty("CLOSED_DAYS", JSON.stringify(days.sort()));
+    const booked = readRows_(getSheet_()).filter((r) => r.date === date && isActive_(r)).length;
+    return { success: true, closed: days, booked: booked };
+  });
+}
+
+function setPrices_(p) {
+  const prices = JSON.parse(p.prices);
+  const valid = Object.keys(prices).every((name) => findTreatment_(name) && Number.isInteger(prices[name]) && prices[name] > 0 && prices[name] < 100000);
+  if (!valid) return fail_("INVALID");
+  PropertiesService.getScriptProperties().setProperty("PRICES", JSON.stringify(prices));
+  return { success: true };
+}
+
+function prices_() {
+  savedPrices = savedPrices || JSON.parse(property_("PRICES") || "{}");
+  return savedPrices;
+}
+
+function closedDays_() {
+  const today = now_().slice(0, 10);
+  return JSON.parse(property_("CLOSED_DAYS") || "[]").filter((d) => d >= today);
+}
+
+function withLock_(action) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    return action();
   } finally {
+    SpreadsheetApp.flush();
     lock.releaseLock();
   }
+}
+
+function now_() {
+  return Utilities.formatDate(new Date(), TIME_ZONE, "yyyy-MM-dd HH:mm");
 }
 
 // Treatments of one reservation follow each other, in the order given.
@@ -151,7 +275,7 @@ function plan_(names, start) {
 
 function busyOn_(rows, date) {
   return rows
-    .filter((r) => r.date === date && r.status !== STATUSES[2] && /^\d{2}:\d{2}$/.test(r.time))
+    .filter((r) => r.date === date && isActive_(r) && /^\d{2}:\d{2}$/.test(r.time))
     .reduce((all, r) => all.concat(plan_(r.services.split(", "), toMinutes_(r.time))), []);
 }
 
@@ -164,7 +288,7 @@ function hasConflict_(rows, names, date, start) {
 function findTreatment_(name) {
   for (const category in CATALOG) {
     const found = CATALOG[category].find((t) => t[0] === name);
-    if (found) return { category: category, price: found[1], minutes: found[2] };
+    if (found) return { category: category, price: prices_()[name] || found[1], minutes: found[2] };
   }
   return null;
 }
@@ -172,7 +296,7 @@ function findTreatment_(name) {
 function getSheet_() {
   const spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = spreadsheet.getSheetByName(SHEET_NAME) || spreadsheet.insertSheet(SHEET_NAME);
-  if (sheet.getRange(1, HEADERS.length).getValue() !== "ID") {
+  if (sheet.getRange(1, HEADERS.length).getValue() !== HEADERS[HEADERS.length - 1]) {
     sheet.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]);
   }
   return sheet;
@@ -189,8 +313,9 @@ function readRows_(sheet) {
     date: cell_(v[4], "yyyy-MM-dd"),
     time: cell_(v[5], "HH:mm"),
     total: Number(v[6]) || 0,
-    status: String(v[7] || STATUSES[0]),
-    id: String(v[8] || "")
+    status: String(v[7] || PENDING),
+    id: String(v[8] || ""),
+    reminded: Boolean(v[9])
   }));
 }
 
@@ -239,6 +364,7 @@ function fail_(code) {
 
 function respond_(action) {
   let payload;
+  savedPrices = null;
   try {
     payload = action();
   } catch (error) {

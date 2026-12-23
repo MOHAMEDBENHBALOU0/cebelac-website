@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Mon rendez-vous | Maison Cebele</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+</head>
+<body class="rdv-page">
+  <header>
+    <a href="./"><img src="assets/logo-cebele.webp" alt="Maison Cebele" class="logo" width="400" height="358"></a>
+    <a href="?lang=ar" class="lang-switch" lang="ar">العربية</a>
+  </header>
+
+  <main>
+    <h1>Mon rendez-vous</h1>
+    <p id="message" role="status">Chargement…</p>
+
+    <div class="booking-form" id="details" hidden>
+      <div>
+        <p class="rdv-status" id="status"></p>
+        <h2 id="services"></h2>
+        <p id="when"></p>
+      </div>
+      <button type="button" class="button button-primary" id="showMove">Changer la date ou l’heure</button>
+      <button type="button" class="button button-plain" id="cancel">Annuler le rendez-vous</button>
+    </div>
+
+    <form class="booking-form" id="moveForm" hidden>
+      <label>Date<input type="date" id="date" required></label>
+      <fieldset class="slot-picker">
+        <legend>Heure</legend>
+        <div id="slots" class="slots"></div>
+        <p class="form-note" id="slotNote" aria-live="polite"></p>
+      </fieldset>
+      <button type="submit" class="button button-primary">Enregistrer le changement</button>
+      <button type="button" class="button button-plain" id="hideMove">Retour</button>
+    </form>
+
+    <a class="button whatsapp-button" href="https://wa.me/212689316756" target="_blank" rel="noreferrer">Nous écrire sur WhatsApp</a>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="i18n.js"></script>
+  <script src="slots.js"></script>
+  <script src="rdv.js"></script>
+</body>
+</html>

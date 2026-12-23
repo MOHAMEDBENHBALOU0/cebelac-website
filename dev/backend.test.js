@@ -12,7 +12,9 @@ const booking = (o = {}) => ({ fullName: "Test", phoneNumber: "+212 6 00 00 00 0
 
 test("saves a reservation, computes the total and sends a mail", () => {
   const b = createBackend({ now });
-  assert.deepEqual(b.post(booking({ services: "Brushing luxe, Gel sculpté" })), { success: true, total: 440 });
+  const saved = b.post(booking({ services: "Brushing luxe, Gel sculpté" }));
+  assert.ok(saved.success && saved.id);
+  assert.equal(saved.total, 440);
   assert.equal(b.rows.length, 2);
   assert.equal(b.mails.length, 1);
 });
@@ -57,6 +59,53 @@ test("admin: password, refusal frees the slot, conflict when restoring", () => {
   assert.equal(b.post({ action: "list", password: "test" }).code, "LOCKED");
 });
 
+test("client link: view, move and cancel only her own reservation", () => {
+  const b = createBackend({ now });
+  const { id } = b.post(booking());
+  b.post(booking({ time: "14:00", phoneNumber: "0611111111" }));
+  const seen = b.post({ action: "view", id });
+  assert.equal(seen.time, "10:00");
+  assert.ok(!("phone" in seen) && !("fullName" in seen));
+  for (const bad of ["", undefined, "x"]) assert.equal(b.post({ action: "cancel", id: bad }).code, "NOT_FOUND");
+  assert.equal(b.post({ action: "move", id, date: "2027-01-06", time: "14:00" }).code, "SLOT_TAKEN");
+  assert.equal(b.post({ action: "move", id, date: "2027-01-05", time: "10:00" }).code, "CLOSED");
+  assert.equal(b.get({ action: "availability", date: "2027-01-06", id }).busy.length, 1);
+  b.post({ action: "setStatus", password: "test", id, status: "Confirmée" });
+  assert.ok(b.post({ action: "move", id, date: "2027-01-06", time: "11:00" }).success);
+  assert.equal(b.post({ action: "view", id }).status, "En attente");
+  assert.ok(b.post({ action: "cancel", id }).success);
+  assert.equal(b.post({ action: "cancel", id }).code, "NOT_EDITABLE");
+  assert.ok(b.post(booking({ time: "11:00", phoneNumber: "0622222222" })).success);
+  assert.equal(b.mails.length, 5);
+});
+
+test("a past reservation cannot be changed", () => {
+  let current = now();
+  const b = createBackend({ now: () => current });
+  const { id } = b.post(booking());
+  current = new Date("2027-01-07T09:00:00Z");
+  assert.equal(b.post({ action: "cancel", id }).code, "NOT_EDITABLE");
+});
+
+test("admin: phone booking, closed days, prices and reminders need the password", () => {
+  const b = createBackend({ now });
+  const admin = (o) => b.post({ password: "test", ...o });
+  for (const action of ["list", "setStatus", "add", "remind", "setClosed", "setPrices"]) {
+    assert.equal(b.post({ ...booking(), action }).code, "WRONG_PASSWORD", action);
+  }
+  const { id } = admin({ ...booking(), action: "add" });
+  assert.ok(admin({ action: "remind", id }).success);
+  const [r] = admin({ action: "list" }).reservations;
+  assert.deepEqual([r.status, r.reminded], ["Confirmée", true]);
+  assert.equal(admin({ action: "setClosed", date: "2027-01-06", closed: "1" }).booked, 1);
+  assert.equal(b.post(booking({ time: "15:00" })).code, "CLOSED");
+  admin({ action: "setClosed", date: "2027-01-06", closed: "0" });
+  assert.equal(admin({ action: "setPrices", prices: '{"Brushing luxe":-5}' }).code, "INVALID");
+  assert.ok(admin({ action: "setPrices", prices: '{"Brushing luxe":200}' }).success);
+  assert.equal(b.post(booking({ time: "15:00" })).total, 200);
+  assert.equal(b.get({ action: "settings" }).prices["Brushing luxe"], 200);
+});
+
 test("spam: hidden field and pending limit", () => {
   const b = createBackend({ now });
   assert.ok(b.post(booking({ website: "x" })).success);
@@ -91,12 +140,13 @@ test("prices shown on the page match the catalog, and every text has an Arabic v
   const html = read("index.html");
   const catalog = vm.runInNewContext(`${read("config.js")}; CATALOG`, { location: { hostname: "x" } });
   for (const [name, price] of Object.values(catalog).flat()) {
-    assert.match(html, new RegExp(`<h3>${name}</h3><p>[^<]*dès ${price} MAD</p>`));
+    assert.match(html, new RegExp(`<h3>${name}</h3><p[^>]*>[^<]*dès ${price} MAD</p>`));
   }
   const source = read("i18n.js");
   const ar = vm.runInNewContext(`${source.slice(0, source.indexOf("const LANG"))}; AR`);
-  const body = html.slice(html.indexOf("<body>")).replace(/<script.*?<\/script>|<svg.*?<\/svg>/gs, "");
-  const texts = [...body.matchAll(/>([^<]+)</g), ...body.matchAll(/(?:alt|aria-label|placeholder|title)="([^"]+)"/g), ...read("script.js").matchAll(/"([^"\n]*(?:\.|…))"/g)].map((m) => m[1].trim());
+  const rdv = read("rdv.html");
+  const body = (html.slice(html.indexOf("<body>")) + rdv.slice(rdv.indexOf("<body"))).replace(/<script.*?<\/script>|<svg.*?<\/svg>/gs, "");
+  const texts = [...body.matchAll(/>([^<]+)</g), ...body.matchAll(/(?:alt|aria-label|placeholder|title)="([^"]+)"/g), ...(read("script.js") + read("slots.js") + read("rdv.js")).matchAll(/"([^"\n]*(?:\.|…| \?))"/g)].map((m) => m[1].trim());
   const missing = [...new Set(texts)].filter((x) => /[a-zà-ÿ]{3}/i.test(x) && !/^(\d+ min · )?dès \d+ MAD$|^Maison Cebele$|^\./.test(x) && !(x in ar));
   assert.deepEqual(missing, []);
 });

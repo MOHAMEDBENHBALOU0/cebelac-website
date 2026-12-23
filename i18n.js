@@ -97,7 +97,27 @@ const AR = {
   "Total à partir de": "المجموع ابتداءً من",
   "MAD": "درهم",
   "Choisissez d’abord vos prestations et une date.": "اختاري أولاً الخدمات والتاريخ.",
-  "Le salon est fermé le mardi. Choisissez un autre jour.": "الصالون مغلق يوم الثلاثاء. اختاري يوماً آخر.",
+  "Le salon est fermé ce jour-là. Choisissez un autre jour.": "الصالون مغلق في هذا اليوم. اختاري يوماً آخر.",
+  "Modifier ou annuler": "تغيير أو إلغاء",
+  "Gardez ce lien : il est personnel.": "احتفظي بهذا الرابط، فهو خاص بك.",
+  "Mon rendez-vous": "موعدي",
+  "Mon rendez-vous | Maison Cebele": "موعدي | Maison Cebele",
+  "Maison Cebele | Salon de beauté à Bouskoura": "Maison Cebele | صالون تجميل في بوسكورة",
+  "Chargement…": "جارٍ التحميل…",
+  "Changer la date ou l’heure": "تغيير التاريخ أو الساعة",
+  "Annuler le rendez-vous": "إلغاء الموعد",
+  "Annuler ce rendez-vous ?": "هل تريدين إلغاء هذا الموعد؟",
+  "Enregistrer le changement": "حفظ التغيير",
+  "Retour": "رجوع",
+  "En attente": "قيد الانتظار",
+  "Confirmée": "مؤكد",
+  "Refusée": "مرفوض",
+  "Annulée": "ملغى",
+  "Ce rendez-vous est introuvable. Vérifiez le lien ou contactez-nous.": "لم نعثر على هذا الموعد. تحققي من الرابط أو تواصلي معنا.",
+  "Ce rendez-vous ne peut plus être modifié.": "لم يعد من الممكن تغيير هذا الموعد.",
+  "Une erreur est survenue. Réessayez ou contactez-nous sur WhatsApp.": "حدث خطأ. حاولي مرة أخرى أو تواصلي معنا عبر واتساب.",
+  "Votre rendez-vous est déplacé. Le salon doit encore le confirmer.": "تم تغيير موعدك. لا يزال على الصالون تأكيده.",
+  "Votre rendez-vous est annulé.": "تم إلغاء موعدك.",
   "Aucun créneau libre ce jour-là. Choisissez une autre date.": "لا يوجد وقت متاح في هذا اليوم. اختاري تاريخاً آخر.",
   "Indiquez votre nom.": "أدخلي اسمك.",
   "Indiquez un numéro de téléphone valide.": "أدخلي رقم هاتف صحيحاً.",
@@ -171,7 +191,7 @@ function t(text) {
 if (LANG === "ar") {
   document.documentElement.lang = "ar";
   document.documentElement.dir = "rtl";
-  document.title = "Maison Cebele | صالون تجميل في بوسكورة";
+  document.title = t(document.title);
   document.head.insertAdjacentHTML("beforeend",
     '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">');
 
@@ -187,5 +207,8 @@ if (LANG === "ar") {
   const link = document.querySelector(".lang-switch");
   link.textContent = "Français";
   link.lang = "fr";
-  link.href = "./";
+  link.href = location.pathname;
 }
+
+// Keep the personal code of rdv.html when changing language.
+document.querySelector(".lang-switch").href += location.hash;

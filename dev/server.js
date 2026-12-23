@@ -11,6 +11,7 @@ const root = path.join(__dirname, "..");
 function createBackend({ now = () => new Date(), rows = [] } = {}) {
   const mails = [];
   const cache = {};
+  const properties = { ADMIN_PASSWORD: "test", NOTIFY_EMAIL: "salon@example.com" };
   const strip = (v) => (typeof v === "string" && v[0] === "'" ? v.slice(1) : v);
   const sheet = {
     getLastRow: () => rows.length,
@@ -28,7 +29,7 @@ function createBackend({ now = () => new Date(), rows = [] } = {}) {
     SpreadsheetApp: { flush() {}, getActiveSpreadsheet: () => ({ getSheetByName: () => sheet, getSpreadsheetTimeZone: () => "Africa/Casablanca" }) },
     LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache[k] ?? null, put: (k, v) => { cache[k] = v; } }) },
-    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => ({ ADMIN_PASSWORD: "test", NOTIFY_EMAIL: "salon@example.com" })[k] ?? null }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => properties[k] ?? null, setProperty: (k, v) => { properties[k] = v; } }) },
     Session: { getEffectiveUser: () => ({ getEmail: () => "" }) },
     MailApp: { sendEmail: (...a) => mails.push(a) },
     ContentService: { MimeType: {}, createTextOutput: (t) => ({ text: t, setMimeType() { return this; } }) },

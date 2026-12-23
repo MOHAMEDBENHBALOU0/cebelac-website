@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Réservations | Maison Cebele</title>
+  <title>Administration | Maison Cebele</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
   <main>
-    <h1>Réservations</h1>
+    <h1>Maison Cebele</h1>
 
     <form id="login">
       <input type="text" name="username" value="admin" autocomplete="username" hidden>
@@ -19,22 +19,72 @@
       <button type="submit">Se connecter</button>
     </form>
 
-    <section id="panel" hidden>
-      <div class="toolbar">
-        <select id="filter" aria-label="Afficher">
-          <option value="upcoming">À venir</option>
-          <option value="pending">En attente</option>
-          <option value="all">Toutes</option>
-        </select>
-        <button type="button" id="refresh">Actualiser</button>
+    <div id="panel" hidden>
+      <nav class="toolbar" aria-label="Sections">
+        <button type="button" data-tab="bookings" aria-pressed="true">Réservations</button>
+        <button type="button" data-tab="add" aria-pressed="false">Ajouter</button>
+        <button type="button" data-tab="closed" aria-pressed="false">Fermetures</button>
+        <button type="button" data-tab="prices" aria-pressed="false">Prix</button>
         <button type="button" id="logout">Se déconnecter</button>
-      </div>
-      <div id="list"></div>
-    </section>
+      </nav>
 
-    <p id="message" role="status"></p>
+      <p id="message" role="status"></p>
+
+      <section id="bookings">
+        <div class="toolbar">
+          <select id="filter" aria-label="Afficher">
+            <option value="upcoming">À venir</option>
+            <option value="pending">En attente</option>
+            <option value="tomorrow">Rappels de demain</option>
+            <option value="all">Toutes</option>
+          </select>
+          <button type="button" id="refresh">Actualiser</button>
+        </div>
+        <div id="list"></div>
+      </section>
+
+      <section id="add" hidden>
+        <h2>Réservation prise par téléphone</h2>
+        <form id="addForm">
+          <label>Nom complet<input type="text" id="addName" maxlength="80" required></label>
+          <label>Téléphone<input type="tel" id="addPhone" maxlength="25" required></label>
+          <fieldset>
+            <legend>Prestations</legend>
+            <div id="addServices"></div>
+          </fieldset>
+          <label>Date<input type="date" id="addDate" required></label>
+          <fieldset>
+            <legend>Heure</legend>
+            <div id="addSlots" class="slots"></div>
+            <p id="addNote" aria-live="polite"></p>
+          </fieldset>
+          <button type="submit">Ajouter la réservation</button>
+        </form>
+      </section>
+
+      <section id="closed" hidden>
+        <h2>Jours de fermeture</h2>
+        <p>Congés et jours fériés. Le mardi est déjà fermé.</p>
+        <form id="closedForm">
+          <label>Date<input type="date" id="closedDate" required></label>
+          <button type="submit">Fermer ce jour</button>
+        </form>
+        <div id="closedList"></div>
+      </section>
+
+      <section id="prices" hidden>
+        <h2>Prix « à partir de », en MAD</h2>
+        <form id="priceForm">
+          <div id="priceList"></div>
+          <button type="submit">Enregistrer les prix</button>
+        </form>
+      </section>
+    </div>
+
+    <p id="loginMessage" role="status"></p>
   </main>
   <script src="config.js"></script>
+  <script src="slots.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

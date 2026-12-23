@@ -1575,6 +1575,40 @@ input {
 .booking-done h3 { font-size: 1.9rem; }
 .booking-done p { margin: 0; }
 
+.service-group label b { font-weight: 400; }
+
+.button-plain {
+  border: 1px solid rgba(74, 56, 53, 0.3);
+  background: transparent;
+}
+
+.button:disabled { opacity: 0.5; }
+
+/* Client page */
+.rdv-page { min-height: 100vh; }
+
+.rdv-page header,
+.rdv-page main {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: 24px 16px;
+}
+
+.rdv-page header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.rdv-page h1 {
+  font-size: 2.6rem;
+  text-shadow: none;
+}
+
+.rdv-page h2 { font-size: 1.8rem; }
+.rdv-page main > .whatsapp-button { width: 100%; margin-top: 18px; }
+.rdv-status { margin: 0 0 6px; color: var(--plum); font-weight: 600; }
+
 /* Arabic */
 [dir="rtl"] body { font-family: "Tajawal", sans-serif; }
 

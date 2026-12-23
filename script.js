@@ -10,85 +10,55 @@ const ERRORS = {
   OTHER: "Votre demande n’a pas pu être enregistrée. Envoyez-la sur WhatsApp."
 };
 
-const treatments = Object.entries(CATALOG).flatMap(([category, list]) =>
-  list.map(([name, price, minutes]) => ({ category, name, price, minutes })));
-
 // Busy blocks for the selected date: null when they could not be loaded.
 let availability = null;
 let availabilityRequest = 0;
 
-const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
-const salonNow = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca", dateStyle: "short", timeStyle: "short" }).format(new Date());
-const selectedTreatments = () => [...form.querySelectorAll('input[name="services"]:checked')].map((input) => treatments.find((x) => x.name === input.value));
+const selectedTreatments = () => [...form.querySelectorAll('input[name="services"]:checked')].map((input) => TREATMENTS.find((x) => x.name === input.value));
 const selectedTime = () => form.querySelector('input[name="time"]:checked')?.value || "";
-
-function formatDate(date, locale = "fr-FR") {
-  return new Date(`${date}T12:00:00`).toLocaleDateString(locale, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
-}
 
 function renderServices() {
   $("servicePicker").innerHTML = Object.entries(CATALOG).map(([category, list], index) => `
     <details class="service-group"${index ? "" : " open"}>
       <summary>${t(category)}</summary>
-      ${list.map(([name, price]) => `<label><input type="checkbox" name="services" value="${name}"><span>${t(name)}</span>${t(`dès ${price} MAD`)}</label>`).join("")}
+      ${list.map(([name, price]) => `<label><input type="checkbox" name="services" value="${name}"><span>${t(name)}</span><b data-price="${name}">${t(`dès ${price} MAD`)}</b></label>`).join("")}
     </details>`).join("");
 }
 
-// Mirrors hasConflict_ in the backend, which has the final word.
-function isTaken(start, items) {
-  if (!availability) return false;
-  return items.some((item) => {
-    const end = start + item.minutes;
-    const overlaps = availability.busy.filter((b) => b.category === item.category && b.start < end && start < b.end).length;
-    start = end;
-    return overlaps >= (availability.capacity[item.category] ?? 1);
-  });
+// Prices are edited in admin.html; index.html holds the defaults.
+function showPrices() {
+  for (const { name, price } of TREATMENTS) {
+    form.querySelector(`[data-price="${name}"]`).textContent = t(`dès ${price} MAD`);
+    const title = [...document.querySelectorAll(".mini-cards h3")].find((h3) => h3.textContent === t(name));
+    const minutes = title.nextElementSibling.dataset.minutes;
+    title.nextElementSibling.textContent = t(`${minutes ? `${minutes} min · ` : ""}dès ${price} MAD`);
+  }
 }
 
 function renderSlots() {
   const date = $("date").value;
   const items = selectedTreatments();
-  const previous = selectedTime();
-  const note = (text) => { $("slotNote").textContent = t(text); };
-
-  $("slots").innerHTML = "";
   $("bookingTotal").textContent = items.length
     ? `${t("Total à partir de")} ${items.reduce((sum, x) => sum + x.price, 0)} ${t("MAD")}`
     : "";
-
-  if (!items.length || !date) return note("Choisissez d’abord vos prestations et une date.");
-  const hours = HOURS[new Date(`${date}T12:00:00`).getDay()];
-  if (!hours) return note("Le salon est fermé le mardi. Choisissez un autre jour.");
-
-  const duration = items.reduce((sum, x) => sum + x.minutes, 0);
-  const now = salonNow();
-  let free = 0;
-  for (let start = hours[0]; start + duration <= hours[1]; start += SLOT_MINUTES) {
-    const time = toTime(start);
-    if (`${date} ${time}` <= now) continue;
-    const taken = isTaken(start, items);
-    if (!taken) free += 1;
-    $("slots").insertAdjacentHTML("beforeend",
-      `<label><input type="radio" name="time" value="${time}"${taken ? " disabled" : ""}${!taken && time === previous ? " checked" : ""}>${time}</label>`);
+  if (!items.length || !date) {
+    $("slots").innerHTML = "";
+    $("slotNote").textContent = t("Choisissez d’abord vos prestations et une date.");
+    return;
   }
-  note(free ? "" : "Aucun créneau libre ce jour-là. Choisissez une autre date.");
+  $("slotNote").textContent = t(renderSlotPicker($("slots"), date, items, availability));
 }
 
-async function loadAvailability() {
+async function updateDay() {
   const date = $("date").value;
   const request = ++availabilityRequest;
   availability = null;
   renderSlots();
-  if (!date || !HOURS[new Date(`${date}T12:00:00`).getDay()]) return;
-  try {
-    const result = await callApi({ action: "availability", date }, "GET");
-    if (request !== availabilityRequest) return;
-    if (result.busy) availability = result;
-  } catch (error) {
-    // Slots stay selectable; the backend still refuses a taken one.
-    console.warn("Availability not loaded", error);
-  }
-  if (request === availabilityRequest) renderSlots();
+  if (!date) return;
+  const result = await loadAvailability(date);
+  if (request !== availabilityRequest) return;
+  availability = result;
+  renderSlots();
 }
 
 function whatsAppLink(r) {
@@ -140,7 +110,7 @@ form.addEventListener("submit", async (event) => {
   if (!result.success) {
     showError(ERRORS[result.code] || ERRORS.OTHER);
     if (result.code === "SLOT_TAKEN") {
-      loadAvailability();
+      updateDay();
     } else if (result.code !== "INVALID" && result.code !== "CLOSED") {
       $("whatsappFallback").href = whatsAppLink(reservation);
       $("whatsappFallback").hidden = false;
@@ -150,6 +120,8 @@ form.addEventListener("submit", async (event) => {
 
   $("bookingSummary").textContent = `${items.map((x) => t(x.name)).join(LANG === "ar" ? "، " : ", ")} · ${formatDate(reservation.date, LANG === "ar" ? "ar-MA" : "fr-FR")} · ${reservation.time}`;
   $("whatsappDone").href = whatsAppLink(reservation);
+  $("manageLink").hidden = !result.id;
+  $("manageLink").href = `rdv.html${LANG === "ar" ? "?lang=ar" : ""}#${result.id}`;
   $("formStatus").textContent = "";
   form.reset();
   renderSlots();
@@ -161,15 +133,19 @@ form.addEventListener("submit", async (event) => {
 $("bookAgain").addEventListener("click", () => {
   $("bookingDone").hidden = true;
   form.hidden = false;
-  loadAvailability();
+  updateDay();
   $("fullName").focus();
 });
 
 $("date").min = salonNow().slice(0, 10);
-$("date").addEventListener("change", loadAvailability);
+$("date").addEventListener("change", updateDay);
 renderServices();
 $("servicePicker").addEventListener("change", renderSlots);
 renderSlots();
+loadSettings().then(() => {
+  showPrices();
+  renderSlots();
+});
 
 const navbar = document.querySelector(".navbar");
 const menuToggle = document.querySelector(".menu-toggle");

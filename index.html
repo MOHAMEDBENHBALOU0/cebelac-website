@@ -102,9 +102,9 @@
           <ul><li>Détente profonde</li><li>Circulation stimulée</li><li>Peau plus souple</li></ul>
         </div>
         <div class="mini-cards reveal">
-          <article><h3>Massage signature</h3><p>60 min · dès 480 MAD</p></article>
-          <article><h3>Rituel duo</h3><p>90 min · dès 790 MAD</p></article>
-          <article><h3>Gommage velours</h3><p>45 min · dès 320 MAD</p></article>
+          <article><h3>Massage signature</h3><p data-minutes="60">60 min · dès 480 MAD</p></article>
+          <article><h3>Rituel duo</h3><p data-minutes="90">90 min · dès 790 MAD</p></article>
+          <article><h3>Gommage velours</h3><p data-minutes="45">45 min · dès 320 MAD</p></article>
         </div>
       </div>
       <div class="slider reveal" data-slider>
@@ -267,6 +267,8 @@
           <p id="bookingSummary"></p>
           <p>Le salon doit encore la confirmer. Pour une réponse plus rapide, envoyez-la aussi sur WhatsApp.</p>
           <a class="button whatsapp-button" id="whatsappDone" target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+          <a class="button button-plain" id="manageLink">Modifier ou annuler</a>
+          <p class="form-note">Gardez ce lien : il est personnel.</p>
           <button class="button button-primary" type="button" id="bookAgain">Nouvelle réservation</button>
         </div>
       </div>
@@ -377,6 +379,7 @@
 
   <script src="config.js"></script>
   <script src="i18n.js"></script>
+  <script src="slots.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

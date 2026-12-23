@@ -77,3 +77,21 @@ button:disabled { opacity: 0.5; }
 .status[data-status="En attente"] { color: #8a5a00; }
 .status[data-status="Confirmée"] { color: #12753f; }
 .status[data-status="Refusée"] { color: #a32929; }
+.status[data-status="Annulée"] { color: #6b6b6b; }
+
+.toolbar { margin-bottom: 14px; }
+[aria-pressed="true"] { border-color: #5b3a58; color: #fff; background: #5b3a58; }
+.card.head { align-items: center; }
+
+label { display: grid; gap: 6px; }
+fieldset { min-width: 0; margin: 0; border: 1px solid #cbbcb1; border-radius: 10px; }
+
+.check { display: flex; align-items: center; min-height: 40px; }
+.check input { width: 20px; min-height: 20px; }
+
+.price { grid-template-columns: 1fr 110px; align-items: center; margin-bottom: 8px; }
+
+.slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(80px, 1fr)); gap: 6px; }
+.slots label { display: flex; align-items: center; min-height: 40px; }
+.slots input { min-height: 18px; }
+.slots label:has(:disabled) { opacity: 0.4; text-decoration: line-through; }
