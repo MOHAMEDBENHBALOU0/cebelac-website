@@ -6,7 +6,7 @@ const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 // Locally, requests go to dev/server.js so tests never reach the real sheet.
 const API_URL = IS_LOCAL
   ? "/api"
-  : "https://script.google.com/macros/s/AKfycbzI_qtCbC7DnSF2YdMgq-uZ0qw8y_eN2Vjdveu4R5TPY4yL7HXI-GihpSySu8e6Fwkg/exec";
+  : "https://script.google.com/macros/s/AKfycbzp523jpRf9HhtaoJGLqM-76cND-vR36EabpG6gp-cNsJQs5pMc70GfOKf0b5NAEqD7/exec";
 
 const WHATSAPP_NUMBER = "212689316756";
 const SLOT_MINUTES = 60;
