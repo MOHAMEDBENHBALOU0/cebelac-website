@@ -4,87 +4,145 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#2b1428">
   <title>Administration | Maison Cebele</title>
   <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-  <main>
-    <h1>Maison Cebele</h1>
-
+  <div class="login" id="loginPage">
     <form id="login">
+      <img src="assets/logo-cebele.webp" alt="Maison Cebele" width="400" height="358">
+      <h1>Administration</h1>
       <input type="text" name="username" value="admin" autocomplete="username" hidden>
-      <label for="password">Mot de passe</label>
-      <input type="password" id="password" autocomplete="current-password" required>
-      <button type="submit">Se connecter</button>
+      <label>Mot de passe<input type="password" id="password" autocomplete="current-password" required></label>
+      <button type="submit" class="primary">Se connecter</button>
+      <p id="loginMessage" role="alert"></p>
     </form>
+  </div>
 
-    <div id="panel" hidden>
-      <nav class="toolbar" aria-label="Sections">
-        <button type="button" data-tab="bookings" aria-pressed="true">Réservations</button>
-        <button type="button" data-tab="add" aria-pressed="false">Ajouter</button>
-        <button type="button" data-tab="closed" aria-pressed="false">Fermetures</button>
-        <button type="button" data-tab="prices" aria-pressed="false">Prix</button>
-        <button type="button" id="logout">Se déconnecter</button>
-      </nav>
+  <div class="app" id="panel" hidden>
+    <nav class="side" aria-label="Sections">
+      <img src="assets/logo-cebele.webp" alt="Maison Cebele" width="400" height="358">
+      <button type="button" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z"/></svg><span>Accueil</span></button>
+      <button type="button" data-tab="agenda"><svg viewBox="0 0 24 24"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Agenda</span></button>
+      <button type="button" data-tab="bookings"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h1M4 12h1M4 18h1"/></svg><span>Réservations</span><i id="pendingBadge" hidden></i></button>
+      <button type="button" data-tab="clients"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.500-6 8-6s8 2 8 6"/></svg><span>Clientes</span></button>
+      <button type="button" data-tab="stats"><svg viewBox="0 0 24 24"><path d="M5 20v-7M12 20V5M19 20v-10"/></svg><span>Statistiques</span></button>
+      <button type="button" data-tab="settings"><svg viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4"/></svg><span>Réglages</span></button>
+    </nav>
 
-      <p id="message" role="status"></p>
+    <main>
+      <header class="top">
+        <h1 id="title"></h1>
+        <button type="button" id="refresh">Actualiser</button>
+        <button type="button" class="primary" id="openAdd">Ajouter</button>
+      </header>
+      <p class="demo" id="demo" hidden>Mode test : ces réservations sont inventées.</p>
 
-      <section id="bookings">
+      <section id="home" hidden>
+        <div class="tiles" id="homeTiles"></div>
+        <div class="columns">
+          <div><h2>À confirmer</h2><div id="homePending"></div></div>
+          <div><h2>Programme du jour</h2><div id="homeToday"></div></div>
+        </div>
+      </section>
+
+      <section id="agenda" hidden>
         <div class="toolbar">
+          <button type="button" id="dayBack" aria-label="Jour précédent">‹</button>
+          <input type="date" id="agendaDate" aria-label="Jour affiché">
+          <button type="button" id="dayNext" aria-label="Jour suivant">›</button>
+          <button type="button" id="dayToday">Aujourd’hui</button>
+          <strong id="agendaTitle"></strong>
+        </div>
+        <div class="agenda-scroll"><div class="agenda" id="agendaGrid"></div></div>
+      </section>
+
+      <section id="bookings" hidden>
+        <div class="toolbar">
+          <input type="search" id="search" placeholder="Nom, téléphone, prestation" aria-label="Rechercher">
           <select id="filter" aria-label="Afficher">
             <option value="upcoming">À venir</option>
             <option value="pending">En attente</option>
             <option value="tomorrow">Rappels de demain</option>
             <option value="all">Toutes</option>
           </select>
-          <button type="button" id="refresh">Actualiser</button>
+          <button type="button" id="export">Exporter pour Excel</button>
         </div>
         <div id="list"></div>
       </section>
 
-      <section id="add" hidden>
-        <h2>Réservation prise par téléphone</h2>
-        <form id="addForm">
-          <label>Nom complet<input type="text" id="addName" maxlength="80" required></label>
-          <label>Téléphone<input type="tel" id="addPhone" maxlength="25" required></label>
-          <fieldset>
-            <legend>Prestations</legend>
-            <div id="addServices"></div>
-          </fieldset>
-          <label>Date<input type="date" id="addDate" required></label>
-          <fieldset>
-            <legend>Heure</legend>
-            <div id="addSlots" class="slots"></div>
-            <p id="addNote" aria-live="polite"></p>
-          </fieldset>
-          <button type="submit">Ajouter la réservation</button>
-        </form>
+      <section id="clients" hidden>
+        <div class="toolbar"><input type="search" id="clientSearch" placeholder="Nom ou téléphone" aria-label="Rechercher une cliente"></div>
+        <div id="clientList"></div>
       </section>
 
-      <section id="closed" hidden>
-        <h2>Jours de fermeture</h2>
-        <p>Congés et jours fériés. Le mardi est déjà fermé.</p>
-        <form id="closedForm">
-          <label>Date<input type="date" id="closedDate" required></label>
-          <button type="submit">Fermer ce jour</button>
-        </form>
-        <div id="closedList"></div>
+      <section id="stats" hidden>
+        <div class="toolbar">
+          <select id="period" aria-label="Période">
+            <option value="30">30 derniers jours</option>
+            <option value="90">90 derniers jours</option>
+            <option value="365">12 derniers mois</option>
+          </select>
+        </div>
+        <div class="tiles" id="statTiles"></div>
+        <div class="chart-card"><h2>Rendez-vous confirmés</h2><div id="timeChart"></div></div>
+        <div class="columns">
+          <div class="chart-card"><h2>Prestations les plus demandées</h2><div id="serviceChart"></div></div>
+          <div class="chart-card"><h2>Heures les plus chargées</h2><div id="heatmap"></div></div>
+        </div>
+        <p class="hint">Le chiffre d’affaires est une estimation, calculée avec les prix « à partir de » des rendez-vous confirmés.</p>
       </section>
 
-      <section id="prices" hidden>
-        <h2>Prix « à partir de », en MAD</h2>
-        <form id="priceForm">
-          <div id="priceList"></div>
-          <button type="submit">Enregistrer les prix</button>
-        </form>
+      <section id="settings" hidden>
+        <div class="columns">
+          <div>
+            <h2>Jours de fermeture</h2>
+            <p class="hint">Congés et jours fériés. Le mardi est déjà fermé.</p>
+            <form id="closedForm" class="inline">
+              <input type="date" id="closedDate" aria-label="Jour à fermer" required>
+              <button type="submit">Fermer ce jour</button>
+            </form>
+            <div id="closedList"></div>
+            <button type="button" id="logout">Se déconnecter</button>
+          </div>
+          <div>
+            <h2>Prix « à partir de », en MAD</h2>
+            <form id="priceForm">
+              <div id="priceList"></div>
+              <button type="submit" class="primary">Enregistrer les prix</button>
+            </form>
+          </div>
+        </div>
       </section>
-    </div>
+    </main>
+  </div>
 
-    <p id="loginMessage" role="status"></p>
-  </main>
+  <dialog id="addDialog" aria-labelledby="addTitle">
+    <form id="addForm">
+      <header><h2 id="addTitle">Réservation par téléphone</h2><button type="button" id="closeAdd" aria-label="Fermer">×</button></header>
+      <div class="pair">
+        <label>Nom complet<input type="text" id="addName" maxlength="80" required></label>
+        <label>Téléphone<input type="tel" id="addPhone" maxlength="25" required></label>
+      </div>
+      <fieldset><legend>Prestations</legend><div id="addServices"></div></fieldset>
+      <label>Date<input type="date" id="addDate" required></label>
+      <fieldset><legend>Heure</legend><div id="addSlots" class="slots"></div><p id="addNote" class="hint" aria-live="polite"></p></fieldset>
+      <p id="addMessage" class="error" role="alert"></p>
+      <button type="submit" class="primary">Ajouter la réservation</button>
+    </form>
+  </dialog>
+
+  <div class="tip" id="tip" hidden></div>
+  <p class="toast" id="message" role="status"></p>
+
   <script src="config.js"></script>
   <script src="slots.js"></script>
+  <script src="stats.js"></script>
   <script src="admin.js"></script>
 </body>
 </html>

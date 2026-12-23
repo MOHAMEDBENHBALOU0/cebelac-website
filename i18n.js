@@ -98,6 +98,18 @@ const AR = {
   "MAD": "درهم",
   "Choisissez d’abord vos prestations et une date.": "اختاري أولاً الخدمات والتاريخ.",
   "Le salon est fermé ce jour-là. Choisissez un autre jour.": "الصالون مغلق في هذا اليوم. اختاري يوماً آخر.",
+  "Table de gommage en marbre noir": "طاولة تقشير من الرخام الأسود",
+  "Choisir": "اختيار",
+  "Choisi": "تم الاختيار",
+  "Votre sélection": "اختياراتك",
+  "Aucune prestation choisie pour le moment.": "لم تختاري أي خدمة بعد.",
+  "Date et heure": "التاريخ والساعة",
+  "Autre date": "تاريخ آخر",
+  "Vos coordonnées": "معلوماتك",
+  "Fermer": "إغلاق",
+  "Ouvert maintenant, jusqu’à": "مفتوح الآن، حتى",
+  "Fermé, ouvre": "مغلق، يفتح",
+  "à": "على الساعة",
   "Modifier ou annuler": "تغيير أو إلغاء",
   "Gardez ce lien : il est personnel.": "احتفظي بهذا الرابط، فهو خاص بك.",
   "Mon rendez-vous": "موعدي",
@@ -193,7 +205,7 @@ if (LANG === "ar") {
   document.documentElement.dir = "rtl";
   document.title = t(document.title);
   document.head.insertAdjacentHTML("beforeend",
-    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap">');
+    '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600&family=Tajawal:wght@400;500;700&display=swap">');
 
   const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   while (walker.nextNode()) {

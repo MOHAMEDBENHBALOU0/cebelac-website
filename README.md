@@ -6,7 +6,9 @@ Site statique (HTML, CSS, JS) avec réservations enregistrées dans Google Sheet
 
 `node dev/server.js`, puis http://localhost:4173. Rien n'est envoyé à Google. Page admin : `/admin.html`, mot de passe `test`.
 
-Tests : `node --test dev/backend.test.js`
+Les réservations affichées en local sont inventées.
+
+Tests : `node --test dev/backend.test.js dev/stats.test.js`
 
 ## Mettre à jour le script Google
 
@@ -22,10 +24,13 @@ Tests : `node --test dev/backend.test.js`
 
 ## Utiliser l'administration (`/admin.html`)
 
-- **Réservations** : confirmer, refuser, prévenir sur WhatsApp. Le filtre « Rappels de demain » liste les clientes à rappeler ; le bouton ouvre le message prêt, il reste à l'envoyer.
+- **Accueil** : programme du jour, demandes à confirmer, rappels à envoyer.
+- **Agenda** : la journée heure par heure, une colonne par catégorie.
+- **Réservations** : recherche, export pour Excel, confirmer, refuser, prévenir sur WhatsApp. Le filtre « Rappels de demain » liste les clientes à rappeler ; le bouton ouvre le message prêt, il reste à l'envoyer.
 - **Ajouter** : réservation prise par téléphone, confirmée directement.
-- **Fermetures** : congés et jours fériés.
-- **Prix** : modifiés ici, ils s'affichent sur le site sans toucher au code.
+- **Clientes** : visites, total estimé et prestation préférée. Une cliente est reconnue par son numéro de téléphone.
+- **Statistiques** : rendez-vous confirmés, chiffre d’affaires estimé avec les prix « à partir de », prestations et heures les plus demandées.
+- **Réglages** : jours de fermeture et prix. Les prix modifiés ici s'affichent sur le site sans toucher au code.
 
 Chaque cliente reçoit un lien personnel (`rdv.html#code`) pour déplacer ou annuler son rendez-vous. Un rendez-vous déplacé repasse « En attente ».
 

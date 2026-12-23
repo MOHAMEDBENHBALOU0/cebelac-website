@@ -187,7 +187,7 @@ function listReservations_() {
     r.id = Utilities.getUuid();
     sheet.getRange(r.row, 9).setValue(r.id);
   });
-  return { success: true, reservations: rows.slice(-1000) };
+  return { success: true, reservations: rows.slice(-5000) };
 }
 
 function setStatus_(p) {

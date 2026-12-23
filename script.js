@@ -18,35 +18,104 @@ const selectedTreatments = () => [...form.querySelectorAll('input[name="services
 const selectedTime = () => form.querySelector('input[name="time"]:checked')?.value || "";
 
 function renderServices() {
-  $("servicePicker").innerHTML = Object.entries(CATALOG).map(([category, list], index) => `
-    <details class="service-group"${index ? "" : " open"}>
-      <summary>${t(category)}</summary>
+  const categories = Object.entries(CATALOG);
+  $("categoryTabs").innerHTML = categories.map(([category], index) =>
+    `<button type="button" data-category="${category}" aria-pressed="${!index}">${t(category)}<i hidden></i></button>`).join("");
+  $("servicePicker").innerHTML = categories.map(([category, list], index) => `
+    <div class="service-group" data-group="${category}"${index ? " hidden" : ""}>
       ${list.map(([name, price]) => `<label><input type="checkbox" name="services" value="${name}"><span>${t(name)}</span><b data-price="${name}">${t(`dès ${price} MAD`)}</b></label>`).join("")}
-    </details>`).join("");
+    </div>`).join("");
+}
+
+function showCategory(category) {
+  $("categoryTabs").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.category === category)));
+  $("servicePicker").querySelectorAll("[data-group]").forEach((g) => { g.hidden = g.dataset.group !== category; });
 }
 
 // Prices are edited in admin.html; index.html holds the defaults.
 function showPrices() {
   for (const { name, price } of TREATMENTS) {
     form.querySelector(`[data-price="${name}"]`).textContent = t(`dès ${price} MAD`);
-    const title = [...document.querySelectorAll(".mini-cards h3")].find((h3) => h3.textContent === t(name));
-    const minutes = title.nextElementSibling.dataset.minutes;
-    title.nextElementSibling.textContent = t(`${minutes ? `${minutes} min · ` : ""}dès ${price} MAD`);
+    const label = document.querySelector(`[data-pick="${name}"]`).closest("li").querySelector("p");
+    label.textContent = t(`${label.dataset.minutes ? `${label.dataset.minutes} min · ` : ""}dès ${price} MAD`);
   }
+}
+
+const LOCALE = LANG === "ar" ? "ar-MA" : "fr-FR";
+const addDays = (date, count) => {
+  const day = new Date(`${date}T12:00:00Z`);
+  day.setUTCDate(day.getUTCDate() + count);
+  return day.toISOString().slice(0, 10);
+};
+const isOpenDay = (date) => HOURS[new Date(`${date}T12:00:00`).getDay()] && !closedDays.includes(date);
+
+function renderDays() {
+  const today = salonNow().slice(0, 10);
+  const part = (date, options) => new Date(`${date}T12:00:00`).toLocaleDateString(LOCALE, options);
+  $("days").innerHTML = Array.from({ length: 14 }, (_, i) => addDays(today, i)).map((date) =>
+    `<button type="button" data-date="${date}" aria-label="${formatDate(date, LOCALE)}"${isOpenDay(date) ? "" : " disabled"}><span>${part(date, { weekday: "short" })}</span><b>${part(date, { day: "numeric" })}</b><span>${part(date, { month: "short" })}</span></button>`).join("");
 }
 
 function renderSlots() {
   const date = $("date").value;
   const items = selectedTreatments();
-  $("bookingTotal").textContent = items.length
-    ? `${t("Total à partir de")} ${items.reduce((sum, x) => sum + x.price, 0)} ${t("MAD")}`
-    : "";
+  $("days").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.date === date)));
   if (!items.length || !date) {
     $("slots").innerHTML = "";
     $("slotNote").textContent = t("Choisissez d’abord vos prestations et une date.");
+  } else {
+    $("slotNote").textContent = t(renderSlotPicker($("slots"), date, items, availability));
+  }
+  renderSummary();
+}
+
+// Everything on the page that shows the current choice.
+function renderSummary() {
+  const items = selectedTreatments();
+  const date = $("date").value;
+  const total = items.length ? `${t("Total à partir de")} ${items.reduce((sum, x) => sum + x.price, 0)} ${t("MAD")}` : "";
+  $("bookingTotal").textContent = total;
+  $("summaryList").innerHTML = items.map((x) => `<li><span>${t(x.name)}</span><span>${x.price} ${t("MAD")}</span></li>`).join("")
+    || `<li>${t("Aucune prestation choisie pour le moment.")}</li>`;
+  $("summaryWhen").textContent = date ? [formatDate(date, LOCALE), selectedTime()].filter(Boolean).join(" · ") : "";
+  $("cartText").textContent = total;
+  document.querySelectorAll("[data-pick]").forEach((button) => {
+    const picked = items.some((x) => x.name === button.dataset.pick);
+    button.setAttribute("aria-pressed", String(picked));
+    button.textContent = t(picked ? "Choisi" : "Choisir");
+  });
+  $("categoryTabs").querySelectorAll("button").forEach((button) => {
+    const count = items.filter((x) => x.category === button.dataset.category).length;
+    const badge = button.querySelector("i");
+    badge.hidden = !count;
+    badge.textContent = count;
+  });
+  updateCartBar();
+}
+
+let bookingVisible = false;
+function updateCartBar() {
+  const show = !bookingVisible && selectedTreatments().length > 0 && !form.hidden;
+  $("cartBar").hidden = !show;
+  document.body.classList.toggle("has-cart", show);
+  document.body.classList.toggle("is-booking", bookingVisible);
+}
+
+function showOpenNow() {
+  const [today, time] = salonNow().split(" ");
+  const minutes = Number(time.slice(0, 2)) * 60 + Number(time.slice(3));
+  const range = isOpenDay(today) && HOURS[new Date(`${today}T12:00:00`).getDay()];
+  const isOpen = Boolean(range) && minutes >= range[0] && minutes < range[1];
+  $("openNow").classList.toggle("is-open", isOpen);
+  if (isOpen) {
+    $("openNow").textContent = `${t("Ouvert maintenant, jusqu’à")} ${toTime(range[1])}`;
     return;
   }
-  $("slotNote").textContent = t(renderSlotPicker($("slots"), date, items, availability));
+  const next = Array.from({ length: 60 }, (_, i) => addDays(today, i))
+    .find((date, i) => isOpenDay(date) && (i > 0 || minutes < HOURS[new Date(`${date}T12:00:00`).getDay()][0]));
+  if (!next) return;
+  const day = new Date(`${next}T12:00:00`);
+  $("openNow").textContent = `${t("Fermé, ouvre")} ${day.toLocaleDateString(LOCALE, { weekday: "long" })} ${t("à")} ${toTime(HOURS[day.getDay()][0])}`;
 }
 
 async function updateDay() {
@@ -92,7 +161,7 @@ form.addEventListener("submit", async (event) => {
 
   if (!reservation.fullName) return showError("Indiquez votre nom.", $("fullName"));
   if (!/^\+?\d{9,15}$/.test(reservation.phoneNumber.replace(/[\s().-]/g, ""))) return showError("Indiquez un numéro de téléphone valide.", $("phoneNumber"));
-  if (!items.length) return showError("Choisissez au moins une prestation.", form.querySelector("summary"));
+  if (!items.length) return showError("Choisissez au moins une prestation.", $("categoryTabs").firstElementChild);
   if (!reservation.date) return showError("Choisissez une date.", $("date"));
   if (!reservation.time) return showError("Choisissez une heure.", form.querySelector('input[name="time"]:enabled'));
 
@@ -118,7 +187,7 @@ form.addEventListener("submit", async (event) => {
     return;
   }
 
-  $("bookingSummary").textContent = `${items.map((x) => t(x.name)).join(LANG === "ar" ? "، " : ", ")} · ${formatDate(reservation.date, LANG === "ar" ? "ar-MA" : "fr-FR")} · ${reservation.time}`;
+  $("bookingSummary").textContent = `${items.map((x) => t(x.name)).join(LANG === "ar" ? "، " : ", ")} · ${formatDate(reservation.date, LOCALE)} · ${reservation.time}`;
   $("whatsappDone").href = whatsAppLink(reservation);
   $("manageLink").hidden = !result.id;
   $("manageLink").href = `rdv.html${LANG === "ar" ? "?lang=ar" : ""}#${result.id}`;
@@ -126,6 +195,7 @@ form.addEventListener("submit", async (event) => {
   form.reset();
   renderSlots();
   form.hidden = true;
+  updateCartBar();
   $("bookingDone").hidden = false;
   $("bookingDone").focus();
 });
@@ -139,55 +209,87 @@ $("bookAgain").addEventListener("click", () => {
 
 $("date").min = salonNow().slice(0, 10);
 $("date").addEventListener("change", updateDay);
-renderServices();
+$("days").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (!button) return;
+  $("date").value = button.dataset.date;
+  updateDay();
+});
+$("slots").addEventListener("change", renderSummary);
+$("categoryTabs").addEventListener("click", (event) => {
+  const button = event.target.closest("button");
+  if (button) showCategory(button.dataset.category);
+});
 $("servicePicker").addEventListener("change", renderSlots);
+
+// "Choisir" buttons of the price lists.
+document.querySelectorAll("[data-pick]").forEach((button) => button.addEventListener("click", () => {
+  const input = form.querySelector(`input[value="${button.dataset.pick}"]`);
+  input.checked = !input.checked;
+  showCategory(input.closest("[data-group]").dataset.group);
+  renderSlots();
+}));
+
+renderServices();
+renderDays();
 renderSlots();
+showOpenNow();
 loadSettings().then(() => {
   showPrices();
+  renderDays();
   renderSlots();
+  showOpenNow();
 });
+
+new IntersectionObserver(([entry]) => {
+  bookingVisible = entry.isIntersecting;
+  updateCartBar();
+}).observe($("reservation"));
+
+document.querySelector(`.hours-list [data-day="${new Date(`${salonNow().slice(0, 10)}T12:00:00`).getDay()}"]`).classList.add("today");
 
 const navbar = document.querySelector(".navbar");
 const menuToggle = document.querySelector(".menu-toggle");
-const navLinks = document.querySelector(".nav-links");
 
 function setMenu(isOpen) {
-  navLinks.classList.toggle("open", isOpen);
   navbar.classList.toggle("menu-open", isOpen);
   menuToggle.setAttribute("aria-expanded", String(isOpen));
 }
 
-menuToggle.addEventListener("click", () => setMenu(!navLinks.classList.contains("open")));
-navLinks.addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
+menuToggle.addEventListener("click", () => setMenu(!navbar.classList.contains("menu-open")));
+$("navLinks").addEventListener("click", (event) => { if (event.target.closest("a")) setMenu(false); });
 document.addEventListener("keydown", (event) => { if (event.key === "Escape") setMenu(false); });
+
+const onScroll = () => navbar.classList.toggle("scrolled", scrollY > 40);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
 
 const observer = new IntersectionObserver((entries) => {
   entries.filter((entry) => entry.isIntersecting).forEach((entry) => {
     entry.target.classList.add("visible");
     observer.unobserve(entry.target);
   });
-}, { threshold: 0.05 });
+}, { threshold: 0.15 });
 document.querySelectorAll(".reveal").forEach((element) => observer.observe(element));
 
 if (matchMedia("(prefers-reduced-motion: reduce)").matches) document.querySelector(".hero-video").pause();
 
-document.querySelectorAll(".button, .nav-cta, .slider button, .floating-whatsapp").forEach((control) => {
-  control.addEventListener("pointerdown", () => {
-    control.classList.remove("is-pressed");
-    void control.offsetWidth;
-    control.classList.add("is-pressed");
-  });
-  control.addEventListener("animationend", () => control.classList.remove("is-pressed"));
-});
-
-document.querySelectorAll("[data-slider]").forEach((slider) => {
-  const slides = [...slider.querySelectorAll(".slides img")];
-  let current = 0;
-  const move = (step) => {
-    slides[current].classList.remove("active");
-    current = (current + step + slides.length) % slides.length;
-    slides[current].classList.add("active");
-  };
-  slider.querySelector("[data-prev]").addEventListener("click", () => move(-1));
-  slider.querySelector("[data-next]").addEventListener("click", () => move(1));
+const photos = [...$("galleryGrid").querySelectorAll("img")];
+let photoIndex = 0;
+function showPhoto(index) {
+  photoIndex = (index + photos.length) % photos.length;
+  $("lightboxImage").src = photos[photoIndex].src;
+  $("lightboxImage").alt = photos[photoIndex].alt;
+}
+photos.forEach((photo, index) => photo.parentElement.addEventListener("click", () => {
+  showPhoto(index);
+  $("lightbox").showModal();
+}));
+$("lightboxPrev").addEventListener("click", () => showPhoto(photoIndex - 1));
+$("lightboxNext").addEventListener("click", () => showPhoto(photoIndex + 1));
+$("lightboxClose").addEventListener("click", () => $("lightbox").close());
+$("lightbox").addEventListener("click", (event) => { if (event.target === $("lightbox")) $("lightbox").close(); });
+$("lightbox").addEventListener("keydown", (event) => {
+  if (event.key === "ArrowLeft") showPhoto(photoIndex - 1);
+  if (event.key === "ArrowRight") showPhoto(photoIndex + 1);
 });

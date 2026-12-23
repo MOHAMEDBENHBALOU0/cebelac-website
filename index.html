@@ -7,12 +7,12 @@
   <title>Maison Cebele | Salon de beauté à Bouskoura</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Marcellus&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
   <link rel="icon" type="image/png" href="assets/favicon.png">
   <link rel="apple-touch-icon" href="assets/favicon.png">
   <link rel="canonical" href="https://cebelac-website.vercel.app/">
-  <meta name="theme-color" content="#fdfaf7">
+  <meta name="theme-color" content="#2b1428">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="fr_MA">
   <meta property="og:site_name" content="Maison Cebele">
@@ -44,21 +44,16 @@
 </head>
 <body>
   <header class="navbar">
-    <a class="logo-wrap" href="#home" aria-label="Maison Cebele, accueil">
-      <img src="assets/logo-cebele.webp" alt="Maison Cebele" class="logo" width="400" height="358">
-    </a>
-    <button class="menu-toggle" aria-label="Ouvrir la navigation" aria-expanded="false"><span></span><span></span></button>
-    <nav class="nav-links">
-      <a href="#home">Accueil</a>
+    <a class="logo-wrap" href="#home" aria-label="Maison Cebele, accueil"><img src="assets/logo-cebele.webp" alt="Maison Cebele" class="logo" width="400" height="358"></a>
+    <nav class="nav-links" id="navLinks">
       <a href="#services">Prestations</a>
-      <a href="#spa">Spa</a>
-      <a href="#hair">Coiffure</a>
-      <a href="#nails">Ongles</a>
-      <a href="#makeup">Maquillage</a>
-      <a href="#facial">Visage</a>
+      <a href="#gallery">Galerie</a>
+      <a href="#reviews">Avis clientes</a>
+      <a href="#location">Nous trouver</a>
       <a href="?lang=ar" class="lang-switch" lang="ar">العربية</a>
     </nav>
-    <a class="nav-cta" href="#reservation">Réserver</a>
+    <a class="button button-gold nav-cta" href="#reservation">Réserver</a>
+    <button type="button" class="menu-toggle" aria-label="Ouvrir la navigation" aria-controls="navLinks" aria-expanded="false"><span></span><span></span></button>
   </header>
 
   <main>
@@ -66,267 +61,240 @@
       <video class="hero-video" autoplay muted loop playsinline poster="assets/hero-poster.webp">
         <source src="assets/hero.mp4" type="video/mp4">
       </video>
-      <div class="hero-overlay"></div>
-      <div class="hero-content reveal">
-        <p class="eyebrow">Salon féminin d’exception</p>
+      <div class="hero-content">
         <h1>La beauté, pensée comme un rituel.</h1>
-        <p class="hero-copy">Bois chaud, pierre noire, lumière nude et accents prune : une maison de beauté pensée pour sublimer chaque rendez-vous avec caractère.</p>
-        <div class="hero-actions">
-          <a href="#reservation" class="button button-primary">Réserver un rendez-vous</a>
-          <a href="#services" class="button button-ghost">Découvrir la maison</a>
+        <div class="hero-side">
+          <p>Bois chaud, pierre noire, lumière nude et accents prune : une maison de beauté pensée pour sublimer chaque rendez-vous avec caractère.</p>
+          <div class="hero-actions">
+            <a href="#reservation" class="button button-gold">Réserver un rendez-vous</a>
+            <a href="#services" class="button button-line">Découvrir la maison</a>
+          </div>
+          <p class="open-now" id="openNow"></p>
         </div>
       </div>
     </section>
 
-    <section class="services section" id="services">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Prestations signature</p>
-        <h2>Cinq univers, une même exigence</h2>
+    <section id="services">
+      <div class="panels">
+        <a class="panel" href="#spa"><img loading="lazy" src="assets/hammam-tables.webp" alt="Hammam chaleureux"><span class="panel-name">Spa</span></a>
+        <a class="panel" href="#hair"><img loading="lazy" src="assets/img3.webp" alt="Postes de coiffure du salon"><span class="panel-name">Coiffure</span></a>
+        <a class="panel" href="#nails"><img loading="lazy" src="assets/img1.webp" alt="Collection de vernis du salon"><span class="panel-name">Onglerie</span></a>
+        <a class="panel" href="#makeup"><img loading="lazy" src="assets/img5.webp" alt="Station beauté du salon"><span class="panel-name">Maquillage</span></a>
+        <a class="panel" href="#facial"><img loading="lazy" src="assets/salon-repos.webp" alt="Coin repos"><span class="panel-name">Soins du visage</span></a>
       </div>
-      <div class="service-grid image-cards">
-        <a href="#spa" class="service-card reveal"><img loading="lazy" src="assets/hammam-tables.webp" alt="Hammam chaleureux"><span>01</span><h3>Spa</h3><p>Rituels de détente et soins enveloppants.</p></a>
-        <a href="#hair" class="service-card reveal"><img loading="lazy" src="assets/img3.webp" alt="Postes de coiffure du salon"><span>02</span><h3>Coiffure</h3><p>Brillance, coupe et mouvement sur mesure.</p></a>
-        <a href="#nails" class="service-card reveal"><img loading="lazy" src="assets/img1.webp" alt="Collection de vernis du salon"><span>03</span><h3>Onglerie</h3><p>Finitions nettes, teintes glossy, élégance précise.</p></a>
-        <a href="#makeup" class="service-card reveal"><img loading="lazy" src="assets/img5.webp" alt="Station beauté du salon"><span>04</span><h3>Maquillage</h3><p>Soft glam et mises en beauté sophistiquées.</p></a>
-        <a href="#facial" class="service-card reveal"><img loading="lazy" src="assets/img2.webp" alt="Accueil et étagères produits"><span>05</span><h3>Soins du visage</h3><p>Hydratation, éclat et peau visiblement reposée.</p></a>
-      </div>
-    </section>
 
-    <section class="category spa-theme" id="spa">
-      <div class="category-hero reveal hero-spa" style="--hero-image:url('assets/marbre.webp')">
-        <div><p class="eyebrow">Spa</p><h2>Le luxe du ralentissement</h2></div>
-      </div>
-      <div class="category-grid section">
-        <div class="category-copy reveal">
+      <article class="service" id="spa">
+        <div class="service-photo reveal"><img loading="lazy" src="assets/marbre.webp" alt="Table de gommage en marbre noir"></div>
+        <div class="service-text">
+          <h2>Spa</h2>
+          <p class="service-line">Le luxe du ralentissement</p>
           <p>Des soins sensoriels dans une atmosphère beige nude, chaude et enveloppante, pour relâcher le corps sans jamais quitter l’élégance.</p>
-          <ul><li>Détente profonde</li><li>Circulation stimulée</li><li>Peau plus souple</li></ul>
+          <ul class="menu">
+            <li>
+              <div><h3>Massage signature</h3><p data-minutes="60">60 min · dès 480 MAD</p></div>
+              <button type="button" class="pick" data-pick="Massage signature" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Rituel duo</h3><p data-minutes="90">90 min · dès 790 MAD</p></div>
+              <button type="button" class="pick" data-pick="Rituel duo" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Gommage velours</h3><p data-minutes="45">45 min · dès 320 MAD</p></div>
+              <button type="button" class="pick" data-pick="Gommage velours" aria-pressed="false">Choisir</button>
+            </li>
+          </ul>
         </div>
-        <div class="mini-cards reveal">
-          <article><h3>Massage signature</h3><p data-minutes="60">60 min · dès 480 MAD</p></article>
-          <article><h3>Rituel duo</h3><p data-minutes="90">90 min · dès 790 MAD</p></article>
-          <article><h3>Gommage velours</h3><p data-minutes="45">45 min · dès 320 MAD</p></article>
-        </div>
-      </div>
-      <div class="slider reveal" data-slider>
-        <button type="button" data-prev aria-label="Photo précédente">‹</button>
-        <div class="slides">
-          <img loading="lazy" class="active" src="assets/hammam-salle.webp" alt="Grande salle du hammam">
-          <img loading="lazy" src="assets/detente.webp" alt="Espace détente avec chaises longues">
-          <img loading="lazy" src="assets/hammam-tables.webp" alt="Tables de gommage en marbre">
-        </div>
-        <button type="button" data-next aria-label="Photo suivante">›</button>
-      </div>
+      </article>
 
-      <div class="wellness-editorial reveal">
-        <div class="wellness-copy">
-          <p class="eyebrow">Rituel bien-être</p>
-          <h3>Huiles chaudes, vapeur douce, relâchement profond</h3>
-          <p>Un interlude sensoriel pensé pour prolonger l’expérience hammam avec une lumière chaude, des textures nude et une sensation de calme enveloppant.</p>
-        </div>
-        <div class="wellness-visual"></div>
-      </div>
-    </section>
-
-    <section class="category hair-theme" id="hair">
-      <div class="category-hero reveal hero-hair" style="--hero-image:url('assets/img3.webp')">
-        <div><p class="eyebrow">Coiffure</p><h2>Noir, or, brillance</h2></div>
-      </div>
-      <div class="category-grid section">
-        <div class="category-copy reveal">
+      <article class="service" id="hair">
+        <div class="service-photo reveal"><img loading="lazy" src="assets/img4.webp" alt="Salon avec pierre noire et fauteuils prune"></div>
+        <div class="service-text">
+          <h2>Coiffure</h2>
+          <p class="service-line">Noir, or, brillance</p>
           <p>Une approche couture de la coiffure : matière lumineuse, coupes équilibrées et finitions dignes d’un shooting éditorial.</p>
-          <ul><li>Diagnostic personnalisé</li><li>Volume maîtrisé</li><li>Résultat photographique</li></ul>
+          <ul class="menu">
+            <li>
+              <div><h3>Brushing luxe</h3><p>dès 180 MAD</p></div>
+              <button type="button" class="pick" data-pick="Brushing luxe" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Coupe signature</h3><p>dès 250 MAD</p></div>
+              <button type="button" class="pick" data-pick="Coupe signature" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Color gloss</h3><p>dès 420 MAD</p></div>
+              <button type="button" class="pick" data-pick="Color gloss" aria-pressed="false">Choisir</button>
+            </li>
+          </ul>
         </div>
-        <div class="mini-cards reveal">
-          <article><h3>Brushing luxe</h3><p>dès 180 MAD</p></article>
-          <article><h3>Coupe signature</h3><p>dès 250 MAD</p></article>
-          <article><h3>Color gloss</h3><p>dès 420 MAD</p></article>
-        </div>
-      </div>
-      <div class="before-after section reveal">
-        <article><span>Ambiance</span><img loading="lazy" src="assets/img3.webp" alt="Vue d'ensemble des postes coiffure"></article>
-        <article><span>Détail</span><img loading="lazy" src="assets/img5.webp" alt="Station coiffure élégante"></article>
-      </div>
-    </section>
+      </article>
 
-    <section class="category nails-theme" id="nails">
-      <div class="category-hero reveal hero-nails" style="--hero-image:url('assets/manucure.webp')">
-        <div><p class="eyebrow">Onglerie</p><h2>Le détail glossy</h2></div>
-      </div>
-      <div class="category-grid section">
-        <div class="category-copy reveal">
+      <article class="service" id="nails">
+        <div class="service-photo reveal"><img loading="lazy" src="assets/manucure.webp" alt="Manucure au salon"></div>
+        <div class="service-text">
+          <h2>Onglerie</h2>
+          <p class="service-line">Le détail glossy</p>
           <p>Des mains impeccables, des lignes nettes et une palette rosée qui capte la lumière avec délicatesse.</p>
-          <ul><li>Finition brillante</li><li>Tenue durable</li><li>Formes élégantes</li></ul>
+          <ul class="menu">
+            <li>
+              <div><h3>Manucure clean</h3><p>dès 140 MAD</p></div>
+              <button type="button" class="pick" data-pick="Manucure clean" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Gel sculpté</h3><p>dès 260 MAD</p></div>
+              <button type="button" class="pick" data-pick="Gel sculpté" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Nail art chic</h3><p>dès 90 MAD</p></div>
+              <button type="button" class="pick" data-pick="Nail art chic" aria-pressed="false">Choisir</button>
+            </li>
+          </ul>
         </div>
-        <div class="mini-cards reveal">
-          <article><h3>Manucure clean</h3><p>dès 140 MAD</p></article>
-          <article><h3>Gel sculpté</h3><p>dès 260 MAD</p></article>
-          <article><h3>Nail art chic</h3><p>dès 90 MAD</p></article>
-        </div>
-      </div>
-    </section>
+      </article>
 
-    <section class="category makeup-theme" id="makeup">
-      <div class="category-hero reveal hero-makeup" style="--hero-image:url('assets/img5.webp')">
-        <div><p class="eyebrow">Maquillage</p><h2>Éclat rose gold</h2></div>
-      </div>
-      <div class="category-grid section">
-        <div class="category-copy reveal">
+      <article class="service" id="makeup">
+        <div class="service-photo reveal"><img loading="lazy" src="assets/fauteuils.webp" alt="Fauteuils prune du salon"></div>
+        <div class="service-text">
+          <h2>Maquillage</h2>
+          <p class="service-line">Éclat rose gold</p>
           <p>Des teints fondus, des yeux structurés et une lumière subtile pour magnifier sans masquer.</p>
-          <ul><li>Tenue longue durée</li><li>Rendu caméra-ready</li><li>Palette sur mesure</li></ul>
+          <ul class="menu">
+            <li>
+              <div><h3>Soft glam</h3><p>dès 300 MAD</p></div>
+              <button type="button" class="pick" data-pick="Soft glam" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Maquillage soirée</h3><p>dès 380 MAD</p></div>
+              <button type="button" class="pick" data-pick="Maquillage soirée" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Bridal look</h3><p>dès 650 MAD</p></div>
+              <button type="button" class="pick" data-pick="Bridal look" aria-pressed="false">Choisir</button>
+            </li>
+          </ul>
         </div>
-        <div class="mini-cards reveal">
-          <article><h3>Soft glam</h3><p>dès 300 MAD</p></article>
-          <article><h3>Maquillage soirée</h3><p>dès 380 MAD</p></article>
-          <article><h3>Bridal look</h3><p>dès 650 MAD</p></article>
-        </div>
-      </div>
-    </section>
+      </article>
 
-    <section class="category facial-theme" id="facial">
-      <div class="category-hero reveal hero-facial" style="--hero-image:url('assets/img2.webp')">
-        <div><p class="eyebrow">Soins du visage</p><h2>La pureté de l’éclat</h2></div>
-      </div>
-      <div class="category-grid section">
-        <div class="category-copy reveal">
+      <article class="service" id="facial">
+        <div class="service-photo reveal"><img loading="lazy" src="assets/img2.webp" alt="Accueil et étagères produits"></div>
+        <div class="service-text">
+          <h2>Soins du visage</h2>
+          <p class="service-line">La pureté de l’éclat</p>
           <p>Une esthétique blanche et douce, centrée sur l’hydratation, l’uniformité et la sensation d’une peau fraîchement reposée.</p>
-          <ul><li>Hydratation intense</li><li>Grain de peau affiné</li><li>Glow naturel</li></ul>
+          <ul class="menu">
+            <li>
+              <div><h3>Hydra glow</h3><p>dès 350 MAD</p></div>
+              <button type="button" class="pick" data-pick="Hydra glow" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Éclat profond</h3><p>dès 420 MAD</p></div>
+              <button type="button" class="pick" data-pick="Éclat profond" aria-pressed="false">Choisir</button>
+            </li>
+            <li>
+              <div><h3>Rituel peau neuve</h3><p>dès 520 MAD</p></div>
+              <button type="button" class="pick" data-pick="Rituel peau neuve" aria-pressed="false">Choisir</button>
+            </li>
+          </ul>
         </div>
-        <div class="mini-cards reveal">
-          <article><h3>Hydra glow</h3><p>dès 350 MAD</p></article>
-          <article><h3>Éclat profond</h3><p>dès 420 MAD</p></article>
-          <article><h3>Rituel peau neuve</h3><p>dès 520 MAD</p></article>
-        </div>
+      </article>
+    </section>
+
+    <section class="gallery" id="gallery">
+      <h2>Galerie</h2>
+      <div class="gallery-grid" id="galleryGrid">
+        <button type="button"><img loading="lazy" src="assets/img4.webp" alt="Salon avec pierre noire et fauteuils prune"></button>
+        <button type="button"><img loading="lazy" src="assets/manucure.webp" alt="Manucure au salon"></button>
+        <button type="button"><img loading="lazy" src="assets/img1.webp" alt="Vernis et détails onglerie"></button>
+        <button type="button"><img loading="lazy" src="assets/detente.webp" alt="Espace détente avec chaises longues"></button>
+        <button type="button"><img loading="lazy" src="assets/img3.webp" alt="Espace coiffure"></button>
+        <button type="button"><img loading="lazy" src="assets/hammam-salle.webp" alt="Grande salle du hammam"></button>
+        <button type="button"><img loading="lazy" src="assets/pedicure.webp" alt="Soin des pieds"></button>
+        <button type="button"><img loading="lazy" src="assets/salon-repos.webp" alt="Coin repos"></button>
+        <button type="button"><img loading="lazy" src="assets/fauteuils.webp" alt="Fauteuils prune du salon"></button>
+        <button type="button"><img loading="lazy" src="assets/vestiaire.webp" alt="Vestiaires du hammam"></button>
       </div>
     </section>
 
-    <section class="showcase-video section">
-      <div class="video-shell reveal">
-        <img loading="lazy" src="assets/fauteuils.webp" alt="Fauteuils prune du salon">
-        <div class="video-overlay">
-          <p class="eyebrow">Maison Cebele</p>
-          <h2>Votre beauté est notre mission</h2>
-        </div>
-      </div>
-    </section>
-
-    <section class="section visual-story">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Galerie</p>
-        <h2>Un feed pensé comme une vitrine</h2>
-      </div>
-      <div class="instagram-grid">
-        <img loading="lazy" class="reveal" src="assets/img1.webp" alt="Vernis et détails onglerie">
-        <img loading="lazy" class="reveal" src="assets/img4.webp" alt="Salon avec pierre noire et fauteuils prune">
-        <img loading="lazy" class="reveal" src="assets/manucure.webp" alt="Manucure au salon">
-        <img loading="lazy" class="reveal" src="assets/img3.webp" alt="Espace coiffure">
-        <img loading="lazy" class="reveal" src="assets/hammam-entree.webp" alt="Entrée du hammam">
-        <img loading="lazy" class="reveal" src="assets/salon-repos.webp" alt="Coin repos">
-        <img loading="lazy" class="reveal" src="assets/pedicure.webp" alt="Soin des pieds">
-        <img loading="lazy" class="reveal" src="assets/detente.webp" alt="Espace détente avec chaises longues">
-        <img loading="lazy" class="reveal" src="assets/vestiaire.webp" alt="Vestiaires du hammam">
-      </div>
-    </section>
-
-    <section class="section testimonials atmosphere-panel">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Avis clientes</p>
+    <section class="reviews" id="reviews">
+      <div class="reviews-text">
         <h2>Votre expérience compte</h2>
         <p>Découvrez les avis de nos clientes sur Google, ou partagez le vôtre après votre visite.</p>
-        <a class="button button-ghost" href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Voir les avis sur Google</a>
+        <a class="button button-line" href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Voir les avis sur Google</a>
       </div>
     </section>
 
-    <section class="reservation section" id="reservation">
-      <div class="reservation-shell">
-        <div class="reservation-copy reveal">
-          <p class="eyebrow">Réservations</p>
-          <h2>Votre prochain rendez-vous commence ici</h2>
-          <p>Choisissez vos prestations, puis un créneau libre. Le salon vous confirme ensuite votre rendez-vous.</p>
+    <section class="reservation" id="reservation">
+      <div class="reservation-intro">
+        <h2>Votre prochain rendez-vous commence ici</h2>
+        <p>Choisissez vos prestations, puis un créneau libre. Le salon vous confirme ensuite votre rendez-vous.</p>
+        <div class="summary">
+          <h3>Votre sélection</h3>
+          <ul id="summaryList"></ul>
+          <p id="summaryWhen"></p>
         </div>
-        <form class="booking-form reveal" id="bookingForm" novalidate>
-          <label>Nom complet<input type="text" id="fullName" autocomplete="name" maxlength="80" placeholder="Votre nom complet"></label>
-          <label>Numéro de téléphone<input type="tel" id="phoneNumber" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="06 00 00 00 00"></label>
+      </div>
+
+      <form class="booking-form" id="bookingForm" novalidate>
+        <fieldset>
+          <legend><span class="step">1</span><span>Prestations souhaitées</span></legend>
+          <div class="tabs" id="categoryTabs"></div>
+          <div id="servicePicker"></div>
+        </fieldset>
+        <fieldset class="slot-picker">
+          <legend><span class="step">2</span><span>Date et heure</span></legend>
+          <div class="days" id="days"></div>
+          <label class="other-date">Autre date<input type="date" id="date"></label>
+          <div id="slots" class="slots"></div>
+          <p class="form-note" id="slotNote" aria-live="polite"></p>
+        </fieldset>
+        <fieldset>
+          <legend><span class="step">3</span><span>Vos coordonnées</span></legend>
+          <div class="fields">
+            <label>Nom complet<input type="text" id="fullName" autocomplete="name" maxlength="80" placeholder="Votre nom complet"></label>
+            <label>Numéro de téléphone<input type="tel" id="phoneNumber" autocomplete="tel" inputmode="tel" maxlength="25" placeholder="06 00 00 00 00"></label>
+          </div>
           <input type="text" id="website" class="trap" tabindex="-1" autocomplete="off" aria-hidden="true">
-          <fieldset class="service-picker">
-            <legend>Prestations souhaitées</legend>
-            <div id="servicePicker"></div>
-          </fieldset>
-          <label>Date<input type="date" id="date"></label>
-          <fieldset class="slot-picker">
-            <legend>Heure</legend>
-            <div id="slots" class="slots"></div>
-            <p class="form-note" id="slotNote" aria-live="polite"></p>
-          </fieldset>
+        </fieldset>
+        <div class="booking-end">
           <p class="booking-total" id="bookingTotal" aria-live="polite"></p>
-          <button class="button button-primary submit-button" type="submit">Envoyer la demande</button>
-          <p class="form-note" id="formStatus" role="alert"></p>
-          <a class="button whatsapp-button" id="whatsappFallback" target="_blank" rel="noreferrer" hidden>Envoyer sur WhatsApp</a>
-        </form>
-        <div class="booking-form booking-done" id="bookingDone" tabindex="-1" hidden>
-          <h3>Votre demande est enregistrée</h3>
-          <p id="bookingSummary"></p>
-          <p>Le salon doit encore la confirmer. Pour une réponse plus rapide, envoyez-la aussi sur WhatsApp.</p>
-          <a class="button whatsapp-button" id="whatsappDone" target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
-          <a class="button button-plain" id="manageLink">Modifier ou annuler</a>
-          <p class="form-note">Gardez ce lien : il est personnel.</p>
-          <button class="button button-primary" type="button" id="bookAgain">Nouvelle réservation</button>
+          <button class="button button-plum submit-button" type="submit">Envoyer la demande</button>
         </div>
+        <p class="form-note form-error" id="formStatus" role="alert"></p>
+        <a class="button whatsapp-button" id="whatsappFallback" target="_blank" rel="noreferrer" hidden>Envoyer sur WhatsApp</a>
+      </form>
+
+      <div class="booking-form booking-done" id="bookingDone" tabindex="-1" hidden>
+        <h3>Votre demande est enregistrée</h3>
+        <p id="bookingSummary"></p>
+        <p>Le salon doit encore la confirmer. Pour une réponse plus rapide, envoyez-la aussi sur WhatsApp.</p>
+        <a class="button whatsapp-button" id="whatsappDone" target="_blank" rel="noreferrer">Envoyer sur WhatsApp</a>
+        <a class="button button-plain" id="manageLink">Modifier ou annuler</a>
+        <p class="form-note">Gardez ce lien : il est personnel.</p>
+        <button class="button button-plum" type="button" id="bookAgain">Nouvelle réservation</button>
       </div>
     </section>
 
-    <section class="location section" id="location">
-      <div class="section-heading reveal">
-        <p class="eyebrow">Nous trouver</p>
+    <section class="location" id="location">
+      <div class="location-text">
         <h2>Visitez la Maison Cebele</h2>
+        <address>
+          <strong>Hammam Lalla Charifa</strong>
+          <span>Bouskoura, Maroc</span>
+          <span>Code Google Maps : C9J6+PC</span>
+          <a href="tel:+212663716617" dir="ltr">+212 6 63 71 66 17</a>
+        </address>
+        <ul class="hours-list">
+            <li data-day="1"><span>Lundi</span><strong>08:00–20:30</strong></li>
+            <li data-day="2"><span>Mardi</span><strong>Fermé</strong></li>
+            <li data-day="3"><span>Mercredi</span><strong>08:00–20:30</strong></li>
+            <li data-day="4"><span>Jeudi</span><strong>08:00–20:30</strong></li>
+            <li data-day="5"><span>Vendredi</span><strong>08:00–21:00</strong></li>
+            <li data-day="6"><span>Samedi</span><strong>08:00–21:00</strong></li>
+            <li data-day="0"><span>Dimanche</span><strong>08:00–21:00</strong></li>
+        </ul>
+        <a class="button button-plum" href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Obtenir l’itinéraire</a>
       </div>
-
-      <div class="location-shell">
-        <div class="location-card reveal">
-          <div class="location-meta">
-            <h3>Hammam Lalla Charifa</h3>
-          </div>
-
-          <div class="location-info-group">
-            <div class="location-item">
-              <span class="location-icon">⌖</span>
-              <div>
-                <small>Adresse</small>
-                <strong>Bouskoura, Maroc</strong>
-                <p>Code Google Maps : C9J6+PC</p>
-              </div>
-            </div>
-
-            <div class="location-item">
-              <span class="location-icon">◌</span>
-              <div>
-                <small>Téléphone</small>
-                <strong><a href="tel:+212663716617" dir="ltr">+212 6 63 71 66 17</a></strong>
-              </div>
-            </div>
-
-            <div class="location-item hours-item">
-              <span class="location-icon">◷</span>
-              <div>
-                <small>Horaires</small>
-                <ul class="hours-list">
-                  <li><span>Vendredi</span><strong>08:00–21:00</strong></li>
-                  <li><span>Samedi</span><strong>08:00–21:00</strong></li>
-                  <li><span>Dimanche</span><strong>08:00–21:00</strong></li>
-                  <li><span>Lundi</span><strong>08:00–20:30</strong></li>
-                  <li><span>Mardi</span><strong>Fermé</strong></li>
-                  <li><span>Mercredi</span><strong>08:00–20:30</strong></li>
-                  <li><span>Jeudi</span><strong>08:00–20:30</strong></li>
-                </ul>
-              </div>
-            </div>
-          </div>
-
-          <a class="button button-primary directions-button" href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">
-            Obtenir l’itinéraire
-          </a>
-        </div>
-
-        <div class="map-card reveal">
+      <div class="map-card">
           <iframe
             title="Carte de la Maison Cebele"
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3329.669138826914!2d-7.643823317679385!3d33.43186930480265!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0xda62f170dca33bd%3A0x2f9f040c31f44b38!2sHammam%20LALLA%20CHARIFA!5e0!3m2!1sfr!2sus!4v1778847810343!5m2!1sfr!2sus"
@@ -334,47 +302,36 @@
             allowfullscreen=""
             referrerpolicy="no-referrer-when-downgrade">
           </iframe>
-        </div>
       </div>
     </section>
   </main>
+
+  <a class="cart-bar" id="cartBar" href="#reservation" hidden><span id="cartText"></span><b>Réserver</b></a>
 
   <a class="floating-whatsapp" href="https://wa.me/212689316756" target="_blank" rel="noreferrer" aria-label="Nous écrire sur WhatsApp">
     <svg viewBox="0 0 24 24" width="30" height="30" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2c-1.5 0-3-.4-4.200-1.100l-.3-.2-3 .8.8-2.900-.2-.3A8.200 8.200 0 1 1 12 20.200Zm4.700-6.100c-.3-.1-1.500-.8-1.800-.8-.2-.1-.4-.1-.6.100l-.8 1c-.1.200-.3.200-.6.100a6.700 6.700 0 0 1-3.300-2.900c-.3-.4.200-.4.700-1.300.1-.2 0-.3 0-.500l-.800-1.900c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.300-.8.800-1 1.700-.9 2.500.200 1.400 1.200 2.700 1.400 2.900.1.200 2 3.100 5 4.300 1.900.800 2.600.800 3.500.700.600-.1 1.700-.700 2-1.400.200-.7.200-1.200.200-1.400-.1-.1-.3-.200-.600-.300Z"/></svg>
   </a>
 
+  <dialog class="lightbox" id="lightbox" aria-label="Galerie">
+    <img id="lightboxImage" alt="">
+    <button type="button" id="lightboxPrev" aria-label="Photo précédente">‹</button>
+    <button type="button" id="lightboxNext" aria-label="Photo suivante">›</button>
+    <button type="button" id="lightboxClose" aria-label="Fermer">×</button>
+  </dialog>
+
   <footer class="footer">
     <div class="footer-shell">
-      <div class="footer-brand-block">
-        <img src="assets/logo-cebele.webp" alt="Maison Cebele" class="footer-logo" width="400" height="358" loading="lazy">
+      <div>
+        <img loading="lazy" src="assets/logo-cebele.webp" alt="Maison Cebele" class="logo" width="400" height="358">
         <p>Une maison de beauté féminine où le soin, l’élégance et la douceur se rencontrent dans chaque détail.</p>
       </div>
-
-      <div class="footer-column">
-        <h3>Navigation</h3>
-        <a href="#home">Accueil</a>
-        <a href="#services">Prestations</a>
-        <a href="#reservation">Réservation</a>
-      </div>
-
-      <div class="footer-column">
-        <h3>Contact</h3>
+      <div class="footer-links">
         <a href="https://wa.me/212689316756" target="_blank" rel="noreferrer">WhatsApp</a>
-        <a href="https://www.instagram.com/cebelac/" target="_blank" rel="noreferrer" aria-label="Instagram">Instagram</a>
+        <a href="https://www.instagram.com/cebelac/" target="_blank" rel="noreferrer">Instagram</a>
         <a href="tel:+212663716617" dir="ltr">+212 6 63 71 66 17</a>
-        <a href="https://maps.app.goo.gl/b6FihpiCCC2XvpH26" target="_blank" rel="noreferrer">Bouskoura, Maroc</a>
-      </div>
-
-      <div class="footer-column">
-        <h3>Horaires</h3>
-        <span>Lun, Mer, Jeu : 08:00 — 20:30</span>
-        <span>Ven — Dim : 08:00 — 21:00</span>
-        <span>Mardi : Fermé</span>
       </div>
     </div>
-    <div class="footer-bottom">
-      <span>© 2026 Maison Cebele. Tous droits réservés.</span>
-    </div>
+    <p class="copyright">© 2026 Maison Cebele. Tous droits réservés.</p>
   </footer>
 
   <script src="config.js"></script>

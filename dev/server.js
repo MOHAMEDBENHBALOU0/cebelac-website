@@ -46,11 +46,46 @@ function createBackend({ now = () => new Date(), rows = [] } = {}) {
   return { get: call("doGet"), post: call("doPost"), rows, mails };
 }
 
+// Invented reservations, so that the agenda and the statistics have something to show.
+function demoRows() {
+  let seed = 42;
+  const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
+  const pick = (list) => list[Math.floor(random() ** 1.4 * list.length)];
+  const services = {
+    Coiffure: ["Brushing luxe", "Coupe signature", "Color gloss"], Onglerie: ["Manucure clean", "Gel sculpté", "Nail art chic"],
+    Spa: ["Gommage velours", "Massage signature", "Rituel duo"], Maquillage: ["Maquillage soirée", "Soft glam", "Bridal look"], "Soins du visage": ["Hydra glow", "Éclat profond", "Rituel peau neuve"]
+  };
+  const prices = { "Brushing luxe": 180, "Coupe signature": 250, "Color gloss": 420, "Manucure clean": 140, "Gel sculpté": 260, "Nail art chic": 90, "Gommage velours": 320, "Massage signature": 480, "Rituel duo": 790, "Maquillage soirée": 380, "Soft glam": 300, "Bridal look": 650, "Hydra glow": 350, "Éclat profond": 420, "Rituel peau neuve": 520 };
+  const names = ["Amina", "Salma", "Nadia", "Imane", "Hajar", "Khadija", "Sara", "Meryem", "Zineb", "Fatima", "Houda", "Laila", "Rim", "Asmae", "Ghita", "Sanaa", "Yasmine", "Loubna", "Samira", "Dounia"];
+  const clients = Array.from({ length: 70 }, (_, i) => [`${names[i % 20]} Test ${i + 1}`, `0600000${String(i).padStart(3, "0")}`]);
+  const rows = [["Timestamp", "Full Name", "Phone", "Services", "Date", "Time", "Total", "Status", "ID", "Reminded"]];
+  for (let offset = -400; offset <= 12; offset++) {
+    const day = new Date(Date.now() + offset * 864e5);
+    const weekday = day.getUTCDay();
+    if (weekday === 2) continue;
+    const growth = 1 + (offset + 400) / 300;
+    const count = Math.round((weekday === 6 || weekday === 5 ? 4 : 2) * growth * (offset > 1 ? 0.5 : 1) * (0.5 + random()));
+    const used = new Set();
+    for (let i = 0; i < count; i++) {
+      const category = pick(Object.keys(services));
+      const hour = Math.min(18, 9 + Math.floor((random() + random()) * 5));
+      if ([hour - 1, hour, hour + 1].some((h) => used.has(category + h))) continue;
+      used.add(category + hour);
+      const service = pick(services[category]);
+      const [name, phone] = pick(clients);
+      const chance = random();
+      const status = offset > 0 && chance > 0.6 ? "En attente" : chance < 0.05 ? "Refusée" : chance < 0.13 ? "Annulée" : "Confirmée";
+      rows.push([day, name, phone, service, day.toISOString().slice(0, 10), `${String(hour).padStart(2, "0")}:00`, prices[service], status, crypto.randomUUID(), ""]);
+    }
+  }
+  return rows;
+}
+
 module.exports = { createBackend };
 
 if (require.main === module) {
-  const backend = createBackend();
-  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".xml": "application/xml", ".txt": "text/plain" };
+  const backend = createBackend({ rows: demoRows() });
+  const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".mp4": "video/mp4", ".xml": "application/xml", ".txt": "text/plain" };
   http.createServer((req, res) => {
     const url = new URL(req.url, "http://localhost");
     if (url.pathname === "/api") {
