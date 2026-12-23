@@ -30,10 +30,10 @@ Tests : `node --test dev/backend.test.js dev/stats.test.js`
 - **Ajouter** : réservation prise par téléphone, confirmée directement.
 - **Clientes** : visites, total estimé et prestation préférée. Une cliente est reconnue par son numéro de téléphone.
 - **Statistiques** : rendez-vous confirmés, chiffre d’affaires estimé avec les prix « à partir de », prestations et heures les plus demandées.
-- **Réglages** : jours de fermeture et prix. Les prix modifiés ici s'affichent sur le site sans toucher au code.
+- **Réglages** : horaires, fermetures exceptionnelles, prestations (nom, nom en arabe, prix, durée) et nombre de clientes reçues en même temps par catégorie. Tout s'affiche sur le site sans toucher au code. Un rendez-vous déjà pris garde sa place même si sa prestation est supprimée ou renommée.
 
 Chaque cliente reçoit un lien personnel (`rdv.html#code`) pour déplacer ou annuler son rendez-vous. Un rendez-vous déplacé repasse « En attente ».
 
-## Modifier les prestations, durées ou horaires
+## Valeurs de départ
 
-Les changer dans `config.js`, `google-apps-script-backend.gs` et `index.html`, puis lancer les tests et redéployer le script. `CAPACITY`, dans le script, fixe le nombre de clientes reçues en même temps par catégorie.
+Les prestations et horaires de `config.js`, `google-apps-script-backend.gs` et `index.html` ne servent que tant que rien n'a été enregistré dans Réglages. Les cinq catégories, elles, se changent uniquement dans le code.

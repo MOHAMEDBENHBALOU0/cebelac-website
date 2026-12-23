@@ -1,5 +1,6 @@
 // Shared by the booking form (script.js) and the admin page (admin.js).
-// CATALOG and HOURS are repeated in google-apps-script-backend.gs: change both.
+// CATALOG and HOURS are only starting values: the salon changes them in admin.html (Réglages).
+// They are repeated in google-apps-script-backend.gs.
 const IS_LOCAL = ["localhost", "127.0.0.1"].includes(location.hostname);
 
 // Locally, requests go to dev/server.js so tests never reach the real sheet.

@@ -12,7 +12,7 @@ const CANCELLED = "Annulée";
 const isActive_ = (r) => r.status !== REFUSED && r.status !== CANCELLED;
 const SLOT_MINUTES = 60;
 
-// Same values as config.js. Prices changed in admin.html are kept in the PRICES script property.
+// Starting values, same as config.js. What the salon changes in admin.html is kept in the SALON script property.
 const HOURS = [[480, 1260], [480, 1230], null, [480, 1230], [480, 1230], [480, 1260], [480, 1260]];
 const CATALOG = {
   "Spa": [["Massage signature", 480, 60], ["Rituel duo", 790, 90], ["Gommage velours", 320, 45]],
@@ -25,18 +25,18 @@ const CATALOG = {
 // How many clients each category can receive at the same time.
 const CAPACITY = { "Spa": 1, "Coiffure": 1, "Onglerie": 1, "Maquillage": 1, "Soins du visage": 1 };
 
-let savedPrices = null;
+let savedSalon = null;
 
 function doGet(e) {
   return respond_(() => {
     const p = e.parameter;
-    if (p.action === "settings") return { success: true, prices: prices_(), closed: closedDays_() };
+    if (p.action === "settings") return { success: true, salon: salon_(), closed: closedDays_() };
     if (p.action === "availability") {
       const date = clean_(p.date, 10);
       if (!isDate_(date)) return fail_("INVALID");
       // A client moving her own reservation must not be blocked by it.
       const rows = readRows_(getSheet_()).filter((r) => !p.id || r.id !== p.id);
-      return { success: true, capacity: CAPACITY, busy: busyOn_(rows, date) };
+      return { success: true, capacity: salon_().capacity, busy: busyOn_(rows, date) };
     }
     return { success: true };
   });
@@ -46,7 +46,7 @@ function doPost(e) {
   return respond_(() => {
     const p = e.parameter;
     const client = { view: view_, cancel: cancel_, move: move_ };
-    const admin = { list: listReservations_, setStatus: setStatus_, add: (q) => book_(q, true), remind: remind_, setClosed: setClosed_, setPrices: setPrices_ };
+    const admin = { list: listReservations_, setStatus: setStatus_, add: (q) => book_(q, true), remind: remind_, setClosed: setClosed_, setSalon: setSalon_ };
     if (Object.keys(client).includes(p.action)) return client[p.action](p);
     if (Object.keys(admin).includes(p.action)) return requireAdmin_(p) || admin[p.action](p);
     return book_(p, false);
@@ -148,7 +148,7 @@ function isPast_(r) {
 function checkTime_(names, date, time) {
   if (!isDate_(date) || !/^\d{2}:\d{2}$/.test(time)) return "INVALID";
   const start = toMinutes_(time);
-  const hours = HOURS[new Date(date + "T12:00:00Z").getUTCDay()];
+  const hours = hoursOn_(date);
   const blocks = plan_(names, start);
   if (!blocks.length) return "INVALID";
   const end = blocks[blocks.length - 1].end;
@@ -229,17 +229,82 @@ function setClosed_(p) {
   });
 }
 
-function setPrices_(p) {
-  const prices = JSON.parse(p.prices);
-  const valid = Object.keys(prices).every((name) => findTreatment_(name) && Number.isInteger(prices[name]) && prices[name] > 0 && prices[name] < 100000);
-  if (!valid) return fail_("INVALID");
-  PropertiesService.getScriptProperties().setProperty("PRICES", JSON.stringify(prices));
-  return { success: true };
+// Treatments, opening hours and places. Only the parts that are sent change.
+function setSalon_(p) {
+  const change = JSON.parse(p.salon);
+  if (!change || (change.catalog && !isCatalog_(change.catalog)) || (change.hours && !isHours_(change.hours)) ||
+      (change.capacity && !isCapacity_(change.capacity))) {
+    return fail_("INVALID");
+  }
+  return withLock_(() => {
+    const old = salon_();
+    const next = {
+      catalog: change.catalog || old.catalog,
+      hours: change.hours || old.hours,
+      capacity: change.capacity || old.capacity,
+      removed: old.removed,
+      edited: old.edited || Boolean(change.catalog)
+    };
+    if (change.catalog) {
+      // Reservations already made for a removed or renamed treatment must keep their slot.
+      const kept = Object.keys(next.catalog).reduce((all, c) => all.concat(next.catalog[c].map((x) => x[0])), []);
+      const gone = Object.keys(old.catalog).reduce((all, c) => all.concat(old.catalog[c].map((x) => [x[0], c, x[2]])), []);
+      const names = gone.map((x) => x[0]);
+      next.removed = old.removed.filter((x) => !names.includes(x[0])).concat(gone).filter((x) => !kept.includes(x[0])).slice(-40);
+    }
+    // A script property holds 9 KB at most, so the removed treatments have their own.
+    const main = JSON.stringify({ catalog: next.catalog, hours: next.hours, capacity: next.capacity, edited: next.edited });
+    if (encodeURIComponent(main).replace(/%../g, "x").length > 8800) return fail_("TOO_LONG");
+    const properties = PropertiesService.getScriptProperties();
+    properties.setProperty("REMOVED", JSON.stringify(next.removed));
+    properties.setProperty("SALON", main);
+    savedSalon = next;
+
+    const outside = !change.hours ? 0 : readRows_(getSheet_()).filter((r) => {
+      if (!isActive_(r) || !isDate_(r.date) || isPast_(r)) return false;
+      const hours = hoursOn_(r.date);
+      const blocks = plan_(r.services.split(", "), toMinutes_(r.time));
+      return !hours || toMinutes_(r.time) < hours[0] || (blocks.length && blocks[blocks.length - 1].end > hours[1]);
+    }).length;
+    return { success: true, salon: next, outside: outside };
+  });
 }
 
-function prices_() {
-  savedPrices = savedPrices || JSON.parse(property_("PRICES") || "{}");
-  return savedPrices;
+function salon_() {
+  savedSalon = savedSalon || Object.assign(
+    { catalog: CATALOG, hours: HOURS, capacity: CAPACITY, edited: false },
+    JSON.parse(property_("SALON") || "{}"),
+    { removed: JSON.parse(property_("REMOVED") || "[]") });
+  return savedSalon;
+}
+
+function hoursOn_(date) {
+  return salon_().hours[new Date(date + "T12:00:00Z").getUTCDay()];
+}
+
+const isWhole_ = (value, min, max) => Number.isInteger(value) && value >= min && value <= max;
+const hasCategories_ = (value) => Object.keys(value).sort().join() === Object.keys(CATALOG).sort().join();
+
+// { category: [[name, price, minutes, Arabic name or ""]] }. A comma separates treatments in the sheet, so names have none.
+function isCatalog_(catalog) {
+  if (!hasCategories_(catalog)) return false;
+  const lists = Object.keys(catalog).map((c) => catalog[c]);
+  if (!lists.every(Array.isArray)) return false;
+  const items = lists.reduce((all, list) => all.concat(list), []);
+  const isName = (x) => typeof x === "string" && x === clean_(x, 50) && /^[\p{L}\d][^,<>"\\]*$/u.test(x);
+  const names = items.map((x) => String(x[0]).toLowerCase());
+  return items.length > 0 && new Set(names).size === names.length && !Object.keys(CATALOG).some((c) => names.includes(c.toLowerCase())) &&
+    items.every((x) => x.length === 4 && isName(x[0]) && isWhole_(x[1], 1, 99999) && isWhole_(x[2], 5, 600) && (x[3] === "" || isName(x[3])));
+}
+
+// One entry per day, Sunday first: null, or [opening, closing] in minutes.
+function isHours_(hours) {
+  return Array.isArray(hours) && hours.length === 7 && hours.every((h) =>
+    h === null || (Array.isArray(h) && h.length === 2 && isWhole_(h[0], 0, 1439) && isWhole_(h[1], h[0] + 60, 1439)));
+}
+
+function isCapacity_(capacity) {
+  return hasCategories_(capacity) && Object.keys(capacity).every((c) => isWhole_(capacity[c], 1, 20));
 }
 
 function closedDays_() {
@@ -265,7 +330,9 @@ function now_() {
 // Treatments of one reservation follow each other, in the order given.
 function plan_(names, start) {
   return names.map((name) => {
-    const item = findTreatment_(name) || (CATALOG[name] ? { category: name, minutes: 60 } : null);
+    const removed = salon_().removed.find((x) => x[0] === name);
+    const item = findTreatment_(name) || (removed ? { category: removed[1], minutes: removed[2] } : null) ||
+      (CATALOG[name] ? { category: name, minutes: 60 } : null);
     if (!item) return null;
     const block = { category: item.category, start: start, end: start + item.minutes };
     start = block.end;
@@ -282,13 +349,14 @@ function busyOn_(rows, date) {
 function hasConflict_(rows, names, date, start) {
   const busy = busyOn_(rows, date);
   return plan_(names, start).some((block) =>
-    busy.filter((b) => b.category === block.category && b.start < block.end && block.start < b.end).length >= CAPACITY[block.category]);
+    busy.filter((b) => b.category === block.category && b.start < block.end && block.start < b.end).length >= salon_().capacity[block.category]);
 }
 
 function findTreatment_(name) {
-  for (const category in CATALOG) {
-    const found = CATALOG[category].find((t) => t[0] === name);
-    if (found) return { category: category, price: prices_()[name] || found[1], minutes: found[2] };
+  const catalog = salon_().catalog;
+  for (const category in catalog) {
+    const found = catalog[category].find((t) => t[0] === name);
+    if (found) return { category: category, price: found[1], minutes: found[2] };
   }
   return null;
 }
@@ -364,7 +432,7 @@ function fail_(code) {
 
 function respond_(action) {
   let payload;
-  savedPrices = null;
+  savedSalon = null;
   try {
     payload = action();
   } catch (error) {

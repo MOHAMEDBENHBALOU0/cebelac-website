@@ -8,6 +8,7 @@ const ERRORS = {
   SLOT_TAKEN: "Ce créneau est déjà pris par une autre cliente.",
   CLOSED: "Le salon est fermé à cette heure.",
   INVALID: "Certaines informations ne sont pas valides.",
+  TOO_LONG: "La liste est trop longue. Supprimez des prestations ou raccourcissez les noms.",
   NOT_FOUND: "Cette réservation n’existe plus. Actualisez la page."
 };
 
@@ -16,12 +17,15 @@ let currentTab = "home";
 let addAvailability = null;
 let addRequest = 0;
 let toastTimer = 0;
+let salon = null;
+let catalogChanged = false;
 
 const today = () => salonNow().slice(0, 10);
 const tomorrow = () => shiftDate(today(), 1);
 const money = (value) => `${value.toLocaleString("fr-FR")} MAD`;
 const plural = (count, one, many = `${one}s`) => `${count.toLocaleString("fr-FR")} ${count > 1 ? many : one}`;
 const shortDate = (date) => new Date(`${date}T12:00:00`).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+const DAYS = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
 const byTime = (a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`);
 const isActive = (r) => r.status === "En attente" || r.status === "Confirmée";
 
@@ -63,13 +67,21 @@ async function request(params) {
 }
 
 async function load() {
-  const [result] = await Promise.all([request({ action: "list" }), loadSettings()]);
+  const [result, settings] = await Promise.all([request({ action: "list" }), loadSettings()]);
   if (!result.success) return false;
+  salon = settings;
   reservations = result.reservations;
   $("loginPage").hidden = true;
   $("panel").hidden = false;
   renderClosed();
-  renderPrices();
+  renderAddServices();
+  // Saving forms filled with the starting values would erase the salon's own settings.
+  $("settingsMissing").hidden = Boolean(salon);
+  $("settingsForms").hidden = !salon;
+  if (salon) {
+    renderHours();
+    if (!catalogChanged) renderCatalog();
+  }
   showTab(currentTab);
   return true;
 }
@@ -245,7 +257,13 @@ function renderAgenda() {
     return;
   }
   grid.className = "agenda";
-  const [open, close] = hours || [480, 1260];
+  const minutesOf = (r) => Number(r.time.slice(0, 2)) * 60 + Number(r.time.slice(3));
+  // Reservations made before a change of hours stay visible.
+  const starts = day.map((r) => Math.floor(minutesOf(r) / 60) * 60);
+  const ends = day.map((r) => minutesOf(r) + sum(findTreatments(r.services), (x) => x.minutes));
+  const [opening, closing] = hours || [480, 1260];
+  const open = Math.min(opening, ...starts);
+  const close = Math.max(closing, ...ends);
   const height = 64;
   const y = (minutes) => ((minutes - open) / 60) * height;
   const lines = el("div", { className: "hours" }, el("b"));
@@ -256,21 +274,31 @@ function renderAgenda() {
 
   for (const category of Object.keys(CATALOG)) {
     const body = el("div", { className: "lane", style: `height:${y(close)}px` });
+    const blocks = [];
     for (const r of day) {
-      let start = Number(r.time.slice(0, 2)) * 60 + Number(r.time.slice(3));
+      let start = minutesOf(r);
       for (const item of findTreatments(r.services)) {
-        if (item.category === category) {
-          const block = el("button", {
-            type: "button",
-            style: `top:${y(start) + 1}px;height:${(item.minutes / 60) * height - 3}px`,
-            onclick: () => openBookings("all", r.phone)
-          }, el("strong", { textContent: `${toTime(start)} ${r.fullName}` }), el("span", { textContent: item.name }));
-          block.dataset.status = r.status;
-          block.setAttribute("aria-label", `${toTime(start)}, ${r.fullName}, ${item.name}, ${r.status}`);
-          body.append(block);
-        }
+        if (item.category === category) blocks.push({ r, item, start, end: start + item.minutes });
         start += item.minutes;
       }
+    }
+    // Clients received at the same time are shown side by side.
+    const columns = [];
+    for (const block of blocks.sort((x, y2) => x.start - y2.start)) {
+      const free = columns.findIndex((end) => end <= block.start);
+      block.column = free < 0 ? columns.length : free;
+      columns[block.column] = block.end;
+    }
+    for (const { r, item, start, column } of blocks) {
+      const width = 100 / columns.length;
+      const block = el("button", {
+        type: "button",
+        style: `top:${y(start) + 1}px;height:${(item.minutes / 60) * height - 3}px;left:calc(${column * width}% + 4px);width:calc(${width}% - 8px)`,
+        onclick: () => openBookings("all", r.phone)
+      }, el("strong", { textContent: `${toTime(start)} ${r.fullName}` }), el("span", { textContent: item.name }));
+      block.dataset.status = r.status;
+      block.setAttribute("aria-label", `${toTime(start)}, ${r.fullName}, ${item.name}, ${r.status}`);
+      body.append(block);
     }
     if (date === today()) {
       const time = salonNow().slice(11);
@@ -387,9 +415,11 @@ function renderServiceChart(services) {
 function renderHeatmap(counts) {
   const max = Math.max(...counts.flatMap((day) => Object.values(day)), 0);
   if (!max) return $("heatmap").replaceChildren(empty("Pas encore de données."));
-  const hours = Array.from({ length: 13 }, (_, i) => i + 8);
-  const names = ["Dimanche", "Lundi", "Mardi", "Mercredi", "Jeudi", "Vendredi", "Samedi"];
-  const week = [1, 3, 4, 5, 6, 0];
+  const used = [...HOURS.filter(Boolean).flatMap(([open, close]) => [Math.floor(open / 60), Math.ceil(close / 60) - 1]), ...counts.flatMap((day) => Object.keys(day).map(Number))];
+  const first = Math.min(...used);
+  const hours = Array.from({ length: Math.max(...used) - first + 1 }, (_, i) => first + i);
+  const names = DAYS;
+  const week = [1, 2, 3, 4, 5, 6, 0].filter((day) => HOURS[day] || Object.keys(counts[day]).length);
   const grid = el("div", { className: "heat", style: `--columns:${hours.length}` }, el("span"), ...hours.map((h) => el("span", { textContent: h % 2 ? "" : `${h} h` })));
   for (const day of week) {
     grid.append(el("span", { textContent: names[day].slice(0, 3) }), ...hours.map((h) => {
@@ -428,9 +458,12 @@ async function loadAddDay() {
   renderAddSlots();
 }
 
-for (const category of Object.keys(CATALOG)) {
-  $("addServices").append(el("div", {}, el("strong", { textContent: category }), ...TREATMENTS.filter((x) => x.category === category).map((x) =>
-    el("label", { className: "check" }, el("input", { type: "checkbox", value: x.name }), x.name))));
+function renderAddServices() {
+  const picked = addItems().map((x) => x?.name);
+  $("addServices").replaceChildren(...Object.keys(CATALOG).map((category) => [category, TREATMENTS.filter((x) => x.category === category)])
+    .filter(([, list]) => list.length)
+    .map(([category, list]) => el("div", {}, el("strong", { textContent: category }), ...list.map((x) =>
+      el("label", { className: "check" }, el("input", { type: "checkbox", value: x.name, checked: picked.includes(x.name) }), x.name)))));
 }
 $("addServices").addEventListener("change", renderAddSlots);
 $("addDate").min = today();
@@ -492,20 +525,115 @@ $("closedForm").addEventListener("submit", (event) => {
   event.target.reset();
 });
 
-function renderPrices() {
-  $("priceList").replaceChildren(...TREATMENTS.map((x) =>
-    el("label", { className: "line" }, x.name,
-      el("input", { type: "number", name: x.name, value: x.price, min: 1, max: 99999, step: 1, required: true }))));
+async function saveSalon(change) {
+  const result = await request({ action: "setSalon", salon: JSON.stringify(change) });
+  if (!result.success) return null;
+  salon = result.salon;
+  applySalon(salon);
+  renderAddServices();
+  return result;
 }
 
-$("priceForm").addEventListener("submit", async (event) => {
+// Hours
+
+function renderHours() {
+  $("hoursList").replaceChildren(...[1, 2, 3, 4, 5, 6, 0].map((day) => {
+    const hours = salon.hours[day];
+    const name = DAYS[day];
+    const time = (label, value) => el("input", { type: "time", value: toTime(value), required: true, disabled: !hours, ariaLabel: `${name}, ${label}` });
+    const inputs = [time("ouverture", hours?.[0] ?? 480), time("fermeture", hours?.[1] ?? 1230)];
+    const open = el("input", { type: "checkbox", checked: Boolean(hours), onchange: () => inputs.forEach((x) => { x.disabled = !open.checked; }) });
+    const line = el("div", { className: "line hours-line" }, el("label", { className: "check" }, open, name), el("span", {}, inputs[0], "à", inputs[1]));
+    line.dataset.day = day;
+    return line;
+  }));
+}
+
+$("hoursForm").addEventListener("submit", async (event) => {
   event.preventDefault();
-  const prices = Object.fromEntries([...$("priceList").querySelectorAll("input")].map((input) => [input.name, Number(input.value)]));
-  const result = await request({ action: "setPrices", prices: JSON.stringify(prices) });
-  if (!result.success) return;
-  TREATMENTS.forEach((x) => { x.price = prices[x.name]; });
-  say("Prix enregistrés. Le site les affiche déjà.");
+  const hours = Array(7).fill(null);
+  for (const line of $("hoursList").children) {
+    const [open, from, to] = line.querySelectorAll("input");
+    if (!open.checked) continue;
+    const range = [from, to].map((x) => Number(x.value.slice(0, 2)) * 60 + Number(x.value.slice(3)));
+    if (range[1] < range[0] + 60) {
+      to.focus();
+      return say(`${DAYS[line.dataset.day]} : la fermeture doit être au moins une heure après l’ouverture.`, true);
+    }
+    hours[line.dataset.day] = range;
+  }
+  const result = await saveSalon({ hours });
+  if (!result) return;
+  if (result.outside) say(`Horaires enregistrés. ${plural(result.outside, "rendez-vous déjà pris tombe", "rendez-vous déjà pris tombent")} en dehors : prévenez les clientes.`, true);
+  else say("Horaires enregistrés. Le site les affiche déjà.");
 });
+
+// Treatments
+
+function markCatalog(changed) {
+  catalogChanged = changed;
+  $("catalogState").textContent = changed ? "Modifications non enregistrées" : "";
+}
+
+function treatmentRow([name, price, minutes, arabic] = ["", "", 60, ""]) {
+  const field = (label, props) => el("label", {}, el("span", { textContent: label }), el("input", { required: true, ...props }));
+  const text = { type: "text", maxLength: 50, pattern: "[^,<>\"\\\\]+", title: "Sans virgule, guillemets ni < >" };
+  const row = el("div", { className: "treatment" },
+    field("Nom", { ...text, value: name }),
+    field("Nom en arabe (facultatif)", { ...text, value: arabic || "", required: false, dir: "auto" }),
+    field("Prix, MAD", { type: "number", min: 1, max: 99999, step: 1, value: price }),
+    field("Durée, min", { type: "number", min: 5, max: 600, step: 5, value: minutes }),
+    el("button", { type: "button", textContent: "Supprimer", ariaLabel: `Supprimer ${name || "cette prestation"}`, onclick: () => { row.remove(); markCatalog(true); } }));
+  return row;
+}
+
+function renderCatalog() {
+  $("catalogList").replaceChildren(...Object.keys(CATALOG).map((category) => {
+    const rows = el("div", {}, ...salon.catalog[category].map(treatmentRow));
+    const group = el("section", { className: "treatment-group" },
+      el("header", {}, el("h3", { textContent: category }),
+        el("label", {}, "Clientes en même temps", el("input", { type: "number", className: "places", min: 1, max: 20, step: 1, required: true, value: salon.capacity[category] }))),
+      rows,
+      el("button", { type: "button", textContent: "Ajouter une prestation", onclick: () => {
+        rows.append(treatmentRow());
+        rows.lastElementChild.querySelector("input").focus();
+        markCatalog(true);
+      } }));
+    group.dataset.category = category;
+    return group;
+  }));
+  markCatalog(false);
+}
+
+$("catalogForm").addEventListener("input", () => markCatalog(true));
+$("catalogForm").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const clean = (value) => value.replace(/\s+/g, " ").trim();
+  const catalog = {};
+  const capacity = {};
+  const seen = new Set(Object.keys(CATALOG).map((x) => x.toLowerCase()));
+  for (const group of $("catalogList").children) {
+    const { category } = group.dataset;
+    capacity[category] = Number(group.querySelector(".places").value);
+    catalog[category] = [];
+    for (const row of group.querySelectorAll(".treatment")) {
+      const [name, arabic, price, minutes] = [...row.querySelectorAll("input")].map((x) => clean(x.value));
+      const problem = !/^[\p{L}\d]/u.test(name) || (arabic && !/^[\p{L}\d]/u.test(arabic)) ? "Un nom doit commencer par une lettre ou un chiffre."
+        : seen.has(name.toLowerCase()) ? `Le nom « ${name} » est déjà utilisé.` : "";
+      if (problem) {
+        row.querySelector("input").focus();
+        return say(problem, true);
+      }
+      seen.add(name.toLowerCase());
+      catalog[category].push([name, Number(price), Number(minutes), arabic]);
+    }
+  }
+  if (!Object.values(catalog).flat().length) return say("Gardez au moins une prestation.", true);
+  if (!await saveSalon({ catalog, capacity })) return;
+  renderCatalog();
+  say("Prestations enregistrées. Le site les affiche déjà.");
+});
+window.addEventListener("beforeunload", (event) => { if (catalogChanged) event.preventDefault(); });
 
 $("login").addEventListener("submit", (event) => {
   event.preventDefault();

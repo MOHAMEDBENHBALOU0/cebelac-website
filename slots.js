@@ -3,6 +3,10 @@ const TREATMENTS = Object.entries(CATALOG).flatMap(([category, list]) =>
   list.map(([name, price, minutes]) => ({ category, name, price, minutes })));
 
 let closedDays = [];
+let removedTreatments = [];
+let isEdited = false;
+
+const escapeHtml = (text) => String(text).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 const toTime = (minutes) => `${String(Math.floor(minutes / 60)).padStart(2, "0")}:${String(minutes % 60).padStart(2, "0")}`;
 const salonNow = () => new Intl.DateTimeFormat("sv-SE", { timeZone: "Africa/Casablanca", dateStyle: "short", timeStyle: "short" }).format(new Date());
@@ -10,18 +14,28 @@ const formatDate = (date, locale = "fr-FR") => new Date(`${date}T12:00:00`).toLo
 
 function findTreatments(services) {
   return services.split(", ").map((name) =>
-    TREATMENTS.find((x) => x.name === name) || { category: name, name, price: 0, minutes: 60 });
+    TREATMENTS.find((x) => x.name === name) || removedTreatments.find((x) => x.name === name) || { category: name, name, price: 0, minutes: 60 });
 }
 
-// Prices and closed days edited in admin.html. Without them, the values of config.js apply.
+function applySalon(salon) {
+  TREATMENTS.splice(0, TREATMENTS.length, ...Object.keys(CATALOG).flatMap((category) =>
+    salon.catalog[category].map(([name, price, minutes, arabic = ""]) => ({ category, name, price, minutes, arabic }))));
+  HOURS.splice(0, 7, ...salon.hours);
+  removedTreatments = salon.removed.map(([name, category, minutes]) => ({ category, name, price: 0, minutes }));
+  isEdited = salon.edited;
+}
+
+// What the salon changed in admin.html. Returns the settings, or null: then the values of config.js apply.
 async function loadSettings() {
   try {
     const result = await callApi({ action: "settings" }, "GET");
-    if (!result.prices) return;
+    if (!result.salon) return null;
     closedDays = result.closed;
-    TREATMENTS.forEach((x) => { x.price = result.prices[x.name] || x.price; });
+    applySalon(result.salon);
+    return result.salon;
   } catch (error) {
     console.warn("Settings not loaded", error);
+    return null;
   }
 }
 

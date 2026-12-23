@@ -17,14 +17,21 @@ let availabilityRequest = 0;
 const selectedTreatments = () => [...form.querySelectorAll('input[name="services"]:checked')].map((input) => TREATMENTS.find((x) => x.name === input.value));
 const selectedTime = () => form.querySelector('input[name="time"]:checked')?.value || "";
 
+const SECTIONS = { "Spa": "spa", "Coiffure": "hair", "Onglerie": "nails", "Maquillage": "makeup", "Soins du visage": "facial" };
+const inCategory = (category) => TREATMENTS.filter((x) => x.category === category);
+
+// Keeps what is already ticked when the settings arrive after the first display.
 function renderServices() {
-  const categories = Object.entries(CATALOG);
-  $("categoryTabs").innerHTML = categories.map(([category], index) =>
-    `<button type="button" data-category="${category}" aria-pressed="${!index}">${t(category)}<i hidden></i></button>`).join("");
-  $("servicePicker").innerHTML = categories.map(([category, list], index) => `
-    <div class="service-group" data-group="${category}"${index ? " hidden" : ""}>
-      ${list.map(([name, price]) => `<label><input type="checkbox" name="services" value="${name}"><span>${t(name)}</span><b data-price="${name}">${t(`dès ${price} MAD`)}</b></label>`).join("")}
+  const picked = selectedTreatments().map((x) => x.name);
+  const categories = Object.keys(CATALOG).filter((category) => inCategory(category).length);
+  const shown = $("categoryTabs").querySelector('[aria-pressed="true"]')?.dataset.category;
+  $("categoryTabs").innerHTML = categories.map((category) =>
+    `<button type="button" data-category="${category}">${t(category)}<i hidden></i></button>`).join("");
+  $("servicePicker").innerHTML = categories.map((category) => `
+    <div class="service-group" data-group="${category}">
+      ${inCategory(category).map(({ name, price }) => `<label><input type="checkbox" name="services" value="${escapeHtml(name)}"${picked.includes(name) ? " checked" : ""}><span>${escapeHtml(t(name))}</span><b>${t(`dès ${price} MAD`)}</b></label>`).join("")}
     </div>`).join("");
+  showCategory(categories.includes(shown) ? shown : categories[0]);
 }
 
 function showCategory(category) {
@@ -32,13 +39,30 @@ function showCategory(category) {
   $("servicePicker").querySelectorAll("[data-group]").forEach((g) => { g.hidden = g.dataset.group !== category; });
 }
 
-// Prices are edited in admin.html; index.html holds the defaults.
-function showPrices() {
-  for (const { name, price } of TREATMENTS) {
-    form.querySelector(`[data-price="${name}"]`).textContent = t(`dès ${price} MAD`);
-    const label = document.querySelector(`[data-pick="${name}"]`).closest("li").querySelector("p");
-    label.textContent = t(`${label.dataset.minutes ? `${label.dataset.minutes} min · ` : ""}dès ${price} MAD`);
+// index.html holds the starting price lists and hours; this shows what the salon saved in admin.html.
+function showSalon() {
+  for (const { name, arabic } of TREATMENTS) if (LANG === "ar" && arabic) AR[name] = arabic;
+  for (const [category, id] of Object.entries(SECTIONS)) {
+    const list = inCategory(category);
+    $(id).hidden = !list.length;
+    document.querySelector(`.panels [href="#${id}"]`).hidden = !list.length;
+    // Until the salon has checked the durations, only those of the spa are certain.
+    $(id).querySelector(".menu").innerHTML = list.map(({ name, price, minutes }) => `
+      <li>
+        <div><h3>${escapeHtml(t(name))}</h3><p>${t(`${isEdited || category === "Spa" ? `${minutes} min · ` : ""}dès ${price} MAD`)}</p></div>
+        <button type="button" class="pick" data-pick="${escapeHtml(name)}" aria-pressed="false">${t("Choisir")}</button>
+      </li>`).join("");
   }
+  HOURS.forEach((hours, day) => {
+    document.querySelector(`.hours-list [data-day="${day}"] strong`).textContent = hours ? hours.map(toTime).join("–") : t("Fermé");
+  });
+  const data = document.querySelector('script[type="application/ld+json"]');
+  const names = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+  data.textContent = JSON.stringify({
+    ...JSON.parse(data.textContent),
+    openingHoursSpecification: HOURS.flatMap((hours, day) => (hours
+      ? [{ "@type": "OpeningHoursSpecification", dayOfWeek: names[day], opens: toTime(hours[0]), closes: toTime(hours[1]) }] : []))
+  });
 }
 
 const LOCALE = LANG === "ar" ? "ar-MA" : "fr-FR";
@@ -75,7 +99,7 @@ function renderSummary() {
   const date = $("date").value;
   const total = items.length ? `${t("Total à partir de")} ${items.reduce((sum, x) => sum + x.price, 0)} ${t("MAD")}` : "";
   $("bookingTotal").textContent = total;
-  $("summaryList").innerHTML = items.map((x) => `<li><span>${t(x.name)}</span><span>${x.price} ${t("MAD")}</span></li>`).join("")
+  $("summaryList").innerHTML = items.map((x) => `<li><span>${escapeHtml(t(x.name))}</span><span>${x.price} ${t("MAD")}</span></li>`).join("")
     || `<li>${t("Aucune prestation choisie pour le moment.")}</li>`;
   $("summaryWhen").textContent = date ? [formatDate(date, LOCALE), selectedTime()].filter(Boolean).join(" · ") : "";
   $("cartText").textContent = total;
@@ -113,7 +137,10 @@ function showOpenNow() {
   }
   const next = Array.from({ length: 60 }, (_, i) => addDays(today, i))
     .find((date, i) => isOpenDay(date) && (i > 0 || minutes < HOURS[new Date(`${date}T12:00:00`).getDay()][0]));
-  if (!next) return;
+  if (!next) {
+    $("openNow").textContent = "";
+    return;
+  }
   const day = new Date(`${next}T12:00:00`);
   $("openNow").textContent = `${t("Fermé, ouvre")} ${day.toLocaleDateString(LOCALE, { weekday: "long" })} ${t("à")} ${toTime(HOURS[day.getDay()][0])}`;
 }
@@ -223,19 +250,24 @@ $("categoryTabs").addEventListener("click", (event) => {
 $("servicePicker").addEventListener("change", renderSlots);
 
 // "Choisir" buttons of the price lists.
-document.querySelectorAll("[data-pick]").forEach((button) => button.addEventListener("click", () => {
-  const input = form.querySelector(`input[value="${button.dataset.pick}"]`);
+$("services").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-pick]");
+  if (!button) return;
+  const input = [...form.querySelectorAll('input[name="services"]')].find((x) => x.value === button.dataset.pick);
   input.checked = !input.checked;
   showCategory(input.closest("[data-group]").dataset.group);
   renderSlots();
-}));
+});
 
 renderServices();
 renderDays();
 renderSlots();
 showOpenNow();
-loadSettings().then(() => {
-  showPrices();
+loadSettings().then((salon) => {
+  if (salon) {
+    showSalon();
+    renderServices();
+  }
   renderDays();
   renderSlots();
   showOpenNow();

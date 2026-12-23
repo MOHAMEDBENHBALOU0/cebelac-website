@@ -99,25 +99,32 @@
       </section>
 
       <section id="settings" hidden>
-        <div class="columns">
-          <div>
-            <h2>Jours de fermeture</h2>
-            <p class="hint">Congés et jours fériés. Le mardi est déjà fermé.</p>
-            <form id="closedForm" class="inline">
-              <input type="date" id="closedDate" aria-label="Jour à fermer" required>
-              <button type="submit">Fermer ce jour</button>
+        <p class="error" id="settingsMissing" hidden>Les réglages n’ont pas pu être chargés. Actualisez la page avant de les modifier.</p>
+        <div id="settingsForms">
+          <div class="columns">
+            <form id="hoursForm">
+              <h2>Horaires</h2>
+              <div id="hoursList"></div>
+              <button type="submit" class="primary">Enregistrer les horaires</button>
             </form>
-            <div id="closedList"></div>
-            <button type="button" id="logout">Se déconnecter</button>
+            <div>
+              <h2>Fermetures exceptionnelles</h2>
+              <p class="hint">Congés et jours fériés.</p>
+              <form id="closedForm" class="inline">
+                <input type="date" id="closedDate" aria-label="Jour à fermer" required>
+                <button type="submit">Fermer ce jour</button>
+              </form>
+              <div id="closedList"></div>
+            </div>
           </div>
-          <div>
-            <h2>Prix « à partir de », en MAD</h2>
-            <form id="priceForm">
-              <div id="priceList"></div>
-              <button type="submit" class="primary">Enregistrer les prix</button>
-            </form>
-          </div>
+          <form id="catalogForm">
+            <h2>Prestations</h2>
+            <p class="hint">Le site affiche le prix « à partir de » et la durée. Une nouvelle durée s’applique aussi aux rendez-vous déjà pris. Les prestations d’origine sont déjà traduites en arabe.</p>
+            <div id="catalogList"></div>
+            <div class="save-bar"><button type="submit" class="primary">Enregistrer les prestations</button><span id="catalogState" role="status"></span></div>
+          </form>
         </div>
+        <button type="button" id="logout">Se déconnecter</button>
       </section>
     </main>
   </div>

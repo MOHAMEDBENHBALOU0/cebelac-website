@@ -91,6 +91,12 @@ $("cancel").addEventListener("click", async () => {
 });
 
 window.addEventListener("hashchange", () => location.reload());
-loadSettings();
-if (id) load();
+// Loaded first: it brings the Arabic names of new treatments.
+if (id) {
+  say("Chargement…");
+  loadSettings().then(() => {
+    for (const { name, arabic } of TREATMENTS) if (arabic) AR[name] = arabic;
+    load();
+  });
+}
 else say(ERRORS.NOT_FOUND);

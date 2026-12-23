@@ -87,10 +87,10 @@ test("a past reservation cannot be changed", () => {
   assert.equal(b.post({ action: "cancel", id }).code, "NOT_EDITABLE");
 });
 
-test("admin: phone booking, closed days, prices and reminders need the password", () => {
+test("admin: phone booking, closed days and reminders need the password", () => {
   const b = createBackend({ now });
   const admin = (o) => b.post({ password: "test", ...o });
-  for (const action of ["list", "setStatus", "add", "remind", "setClosed", "setPrices"]) {
+  for (const action of ["list", "setStatus", "add", "remind", "setClosed", "setSalon"]) {
     assert.equal(b.post({ ...booking(), action }).code, "WRONG_PASSWORD", action);
   }
   const { id } = admin({ ...booking(), action: "add" });
@@ -100,10 +100,51 @@ test("admin: phone booking, closed days, prices and reminders need the password"
   assert.equal(admin({ action: "setClosed", date: "2027-01-06", closed: "1" }).booked, 1);
   assert.equal(b.post(booking({ time: "15:00" })).code, "CLOSED");
   admin({ action: "setClosed", date: "2027-01-06", closed: "0" });
-  assert.equal(admin({ action: "setPrices", prices: '{"Brushing luxe":-5}' }).code, "INVALID");
-  assert.ok(admin({ action: "setPrices", prices: '{"Brushing luxe":200}' }).success);
-  assert.equal(b.post(booking({ time: "15:00" })).total, 200);
-  assert.equal(b.get({ action: "settings" }).prices["Brushing luxe"], 200);
+});
+
+const setSalon = (b, salon) => b.post({ password: "test", action: "setSalon", salon: JSON.stringify(salon) });
+const catalogWith = (b, category, list) => {
+  const { catalog } = b.get({ action: "settings" }).salon;
+  const full = Object.fromEntries(Object.entries(catalog).map(([c, items]) => [c, items.map(([n, p, m, a = ""]) => [n, p, m, a])]));
+  return { catalog: { ...full, [category]: list } };
+};
+
+test("salon settings: a renamed treatment keeps the slots already booked", () => {
+  const b = createBackend({ now });
+  const { id } = b.post(booking({ services: "Rituel duo" }));
+  assert.ok(setSalon(b, catalogWith(b, "Spa", [["Duo royal", 900, 120, "ديو ملكي"]])).success);
+  assert.equal(b.post(booking({ services: "Rituel duo", time: "15:00" })).code, "INVALID");
+  assert.equal(b.post(booking({ services: "Duo royal", time: "11:00" })).code, "SLOT_TAKEN");
+  assert.equal(b.post(booking({ services: "Duo royal", time: "12:00" })).total, 900);
+  assert.ok(b.post({ action: "move", id, date: "2027-01-06", time: "08:00" }).success);
+  // Added again: no longer in the removed list.
+  assert.ok(setSalon(b, catalogWith(b, "Spa", [["Rituel duo", 800, 90, ""]])).success);
+  assert.ok(!b.get({ action: "settings" }).salon.removed.some((x) => x[0] === "Rituel duo"));
+});
+
+test("salon settings: hours and places", () => {
+  const b = createBackend({ now });
+  b.post(booking({ time: "18:00" }));
+  const day = [600, 1080];
+  assert.equal(setSalon(b, { hours: [null, day, day, day, day, day, day] }).outside, 1);
+  assert.equal(b.post(booking({ time: "09:00" })).code, "CLOSED");
+  assert.ok(b.post(booking({ date: "2027-01-05" })).success);
+  const { capacity } = b.get({ action: "settings" }).salon;
+  assert.ok(setSalon(b, { capacity: { ...capacity, Coiffure: 2 } }).success);
+  assert.ok(b.post(booking({ date: "2027-01-05", phoneNumber: "0611111111" })).success);
+  assert.equal(b.post(booking({ date: "2027-01-05", phoneNumber: "0622222222" })).code, "SLOT_TAKEN");
+});
+
+test("salon settings: refuses invalid values and changes nothing", () => {
+  const b = createBackend({ now });
+  const before = b.get({ action: "settings" });
+  const spa = (...list) => catalogWith(b, "Spa", list);
+  const bad = [spa(["A, B", 100, 60, ""]), spa(["=1+1", 100, 60, ""]), spa(["<b>", 100, 60, ""]), spa(["Massage", 0, 60, ""]), spa(["Massage", 100, 2, ""]),
+    spa(["Brushing LUXE", 100, 60, ""]), spa(["coiffure", 100, 60, ""]), spa(["Massage", 100, 60]), { catalog: { Spa: [] } },
+    { hours: [null] }, { hours: Array(7).fill([600, 500]) }, { capacity: { Spa: 0 } }];
+  for (const salon of bad) assert.equal(setSalon(b, salon).code, "INVALID", JSON.stringify(salon));
+  assert.equal(setSalon(b, spa(...Array.from({ length: 200 }, (_, i) => [`Massage relaxant aux huiles ${i}`, 100, 60, ""]))).code, "TOO_LONG");
+  assert.deepEqual(b.get({ action: "settings" }), before);
 });
 
 test("spam: hidden field and pending limit", () => {
